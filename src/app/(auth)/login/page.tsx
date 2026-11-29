@@ -9,6 +9,11 @@ export const metadata = { title: "Ingresar · Arburt" };
 const ERRORES: Record<string, string> = {
   google: "Todavía no se puede ingresar con Google. Usá tu correo y contraseña.",
   callback: "El enlace venció o ya se usó. Pedí uno nuevo.",
+  google_cancelado: "No se completó el ingreso con Google. Si cancelaste, podés intentarlo de nuevo.",
+  google_fallo:
+    "No pudimos completar el ingreso con Google en este momento. Probá de nuevo o ingresá con tu correo. Si sigue pasando, avisanos.",
+  navegador:
+    "El enlace se abrió en otro navegador o ventana distinta de donde empezaste. Volvé a empezar y abrilo todo en el mismo navegador (sin cambiar de perfil ni de ventana privada).",
   bloqueado: "Tu cuenta está bloqueada. Escribinos para ayudarte.",
 };
 

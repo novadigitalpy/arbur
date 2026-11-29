@@ -51,19 +51,24 @@ const cid = loc.searchParams.get("client_id") ?? "";
 chk(cid.endsWith(".apps.googleusercontent.com"), `client_id de Google configurado (${cid.slice(0, 8)}…${cid.slice(-30)})`);
 console.log("     scopes:", loc.searchParams.get("scope"), "| response_type:", loc.searchParams.get("response_type"), "| tiene state:", !!loc.searchParams.get("state"));
 
-// 3) Retorno a la app: el callback debe manejar con gracia códigos inválidos y NO redirigir a sitios externos
-for (const [ruta, etiqueta] of [
-  ["/auth/callback", "callback sin código"],
-  ["/auth/callback?code=invalido&next=/pro", "callback con código inválido"],
-  ["/auth/callback?code=invalido&next=https://malo.example", "callback con next externo (open redirect)"],
-  ["/auth/callback?code=invalido&next=//malo.example", "callback con next //externo"],
+// 3) Retorno a la app: el callback debe distinguir las causas, no redirigir a sitios externos y no filtrar nada
+for (const [ruta, esperado, etiqueta] of [
+  ["/auth/callback", "callback", "callback sin código ni error"],
+  ["/auth/callback?code=invalido&next=/pro", "navegador", "código inválido y sin cookie del verificador PKCE (otro navegador)"],
+  ["/auth/callback?code=invalido&next=https://malo.example", "navegador", "next externo (open redirect)"],
+  ["/auth/callback?code=invalido&next=//malo.example", "navegador", "next //externo"],
+  ["/auth/callback?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code", "google_fallo", "Google/Supabase fallan (p. ej. client secret inválido)"],
+  ["/auth/callback?error=access_denied&error_description=Access+denied", "google_cancelado", "la persona cancela en Google"],
+  ["/auth/callback?error=access_denied&error_code=otp_expired", "callback", "enlace de correo vencido"],
 ]) {
   const res = await fetch(`${BASE}${ruta}`, { redirect: "manual" });
-  const destino = res.headers.get("location") ?? "";
-  chk(res.status >= 300 && res.status < 400 && new URL(destino, BASE).origin === BASE && destino.includes("/login?error=callback"),
-      `${etiqueta} → ${new URL(destino, BASE).pathname}${new URL(destino, BASE).search}`);
+  const destino = new URL(res.headers.get("location") ?? "", BASE);
+  chk(res.status >= 300 && res.status < 400 && destino.origin === BASE && destino.pathname === "/login" && destino.searchParams.get("error") === esperado,
+      `${etiqueta} → /login?error=${destino.searchParams.get("error")} (esperado ${esperado})`);
 }
 const login = await (await fetch(`${BASE}/login?error=callback`)).text();
 chk(/El enlace venció o ya se usó/.test(login), "el mensaje de error del callback se muestra en español");
+const loginFallo = await (await fetch(`${BASE}/login?error=google_fallo`)).text();
+chk(/No pudimos completar el ingreso con Google/.test(loginFallo) && !/venció o ya se usó/.test(loginFallo), "el fallo de Google ya NO se muestra como enlace vencido");
 console.log(`\n${fallos ? "HUBO FALLOS" : "TODO OK"} hasta el límite de Google`);
 process.exit(fallos ? 1 : 0);
