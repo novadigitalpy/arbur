@@ -17,10 +17,12 @@ select test.ok(not has_table_privilege('anon', 'public.billeteras', 'SELECT'), '
 select test.ok(not has_table_privilege('anon', 'public.pedidos', 'SELECT'), 'anon no lee pedidos');
 
 -- Toda función SECURITY DEFINER fija search_path y nada se ejecuta como PUBLIC/anon.
+-- TODA función de public/private (definer o no) fija search_path: es lo que mide el advisor
+-- `function_search_path_mutable` de Supabase (antes solo se revisaban las SECURITY DEFINER).
 select test.eq((select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                 where n.nspname in ('public', 'private') and p.prosecdef
+                 where n.nspname in ('public', 'private')
                    and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
-               '0', 'toda función SECURITY DEFINER fija search_path');
+               '0', 'toda función de public/private fija search_path');
 select test.eq((select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')),
                '0', 'anon no puede ejecutar ninguna función de public');
