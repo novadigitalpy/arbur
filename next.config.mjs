@@ -1,5 +1,27 @@
+const esDesarrollo = process.env.NODE_ENV !== "production";
+
+// Content-Security-Policy. Next.js inyecta scripts/estilos en línea para hidratar, por eso 'unsafe-inline'
+// (una CSP con nonce exige renderizado dinámico en todo el sitio: se evalúa al endurecer en M9).
+// Aun así bloquea: incrustar el sitio en otros (frame-ancestors), cargar scripts/recursos de dominios no listados,
+// enviar datos a servidores no listados (connect-src) y formularios hacia destinos no permitidos.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${esDesarrollo ? " ws://localhost:* http://localhost:*" : ""}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  // Google/Supabase: el botón "Continuar con Google" redirige a Supabase y de ahí a accounts.google.com.
+  "form-action 'self' https://*.supabase.co https://accounts.google.com",
+  ...(esDesarrollo ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false, // no anunciar "X-Powered-By: Next.js"
   async redirects() {
     return [{ source: "/register", destination: "/registro", permanent: true }];
   },
@@ -8,6 +30,7 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

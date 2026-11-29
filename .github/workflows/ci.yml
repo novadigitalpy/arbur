@@ -4,10 +4,20 @@ on:
   push:
   pull_request:
 
+# Mínimo privilegio: el token de este workflow solo puede LEER el repositorio.
+permissions:
+  contents: read
+
+# Una corrida nueva de la misma rama cancela la anterior (ahorra minutos de Actions).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     name: Web (typecheck, lint, tests, build)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
@@ -26,6 +36,7 @@ jobs:
   base-de-datos:
     name: Base de datos (migraciones, RLS, ledger, concurrencia)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16

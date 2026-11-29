@@ -43,6 +43,10 @@ NODE_USE_ENV_PROXY=1 node scripts/mfa-admin-dev.mjs             # prueba real de
 ```
 
 - Repetir el E2E: ejecutar antes `supabase/reset_dev.sql` en arbur-dev (SQL Editor).
+- La guarda carga los `.env*` igual que Next (`.env.development.local`, `.env.local`, `.env`) y corre en `dev`, `build` y `start`.
+  No bloquea despliegues reales (`VERCEL=1` o `CI=true`) ni con `ARBUR_PERMITIR_PROD=1`.
+- `NEXT_PUBLIC_MOSTRAR_LEGACY=1` activa en `/pro` los enlaces a `/professional/*` (esquema anterior). En arbur-dev va apagado.
+- La app envía una Content-Security-Policy (`next.config.mjs`); si agregás un dominio externo (imágenes, scripts, APIs), sumalo ahí.
 - `NODE_USE_ENV_PROXY=1` solo hace falta en entornos con proxy de salida (p. ej. sesiones en la nube).
 - **Pendiente (lo habilita una persona en el panel de Supabase de arbur-dev):** proveedor Google (Authentication → Providers),
   Site URL y Redirect URLs (`http://localhost:3000/**`). Mientras no esté, el botón de Google muestra un aviso amable.

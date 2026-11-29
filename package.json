@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:db": "bash supabase/tests/run.sh",
     "types": "echo 'Regenerar: supabase gen types typescript --remote <db-url> --schema public > src/types/database.ts'",
-    "predev": "node scripts/verificar-entorno.mjs"
+    "predev": "node scripts/verificar-entorno.mjs",
+    "prebuild": "node scripts/verificar-entorno.mjs --produccion",
+    "prestart": "node scripts/verificar-entorno.mjs --produccion"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

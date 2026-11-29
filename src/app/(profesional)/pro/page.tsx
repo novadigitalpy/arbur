@@ -7,6 +7,10 @@ import { FormularioCrearPro } from "@/components/formularios/FormularioCrearPro"
 
 export const metadata = { title: "Panel profesional · Arburt" };
 
+// Las pantallas /professional/* son del esquema ANTERIOR (tablas inglesas) y no existen en arbur-dev.
+// Solo se enlazan si se activa explícitamente (p. ej. en el entorno que todavía tiene esas tablas). Se rehacen en M3.
+const MOSTRAR_LEGACY = process.env.NEXT_PUBLIC_MOSTRAR_LEGACY === "1";
+
 const ESTADOS: Record<string, { texto: string; clase: string; ayuda: string }> = {
   pendiente: { texto: "Pendiente de verificación", clase: "bg-amber-100 text-amber-800", ayuda: "Subí tu cédula y antecedentes para que podamos verificarte." },
   en_revision: { texto: "En revisión", clase: "bg-blue-100 text-blue-800", ayuda: "Estamos revisando tus documentos." },
@@ -61,11 +65,19 @@ export default async function PanelProfesional() {
         </Tarjeta>
 
         <Tarjeta titulo="Tus servicios">
-          <p className="mb-3 text-sm text-slate-600">Gestioná tus servicios y tu perfil con la versión actual mientras terminamos la nueva.</p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Link href="/professional/services" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mis servicios</Link>
-            <Link href="/professional/profile" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mi perfil</Link>
-          </div>
+          {MOSTRAR_LEGACY ? (
+            <>
+              <p className="mb-3 text-sm text-slate-600">Gestioná tus servicios y tu perfil con la versión actual mientras terminamos la nueva.</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Link href="/professional/services" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mis servicios</Link>
+                <Link href="/professional/profile" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mi perfil</Link>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Estamos rehaciendo la carga de servicios, precios, zonas de trabajo y fotos. Muy pronto vas a poder completarlos desde acá.
+            </p>
+          )}
         </Tarjeta>
       </main>
     </>

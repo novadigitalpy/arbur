@@ -50,6 +50,8 @@ const texto = (page) => page.locator("body").innerText();
   const t = await texto(page);
   await espera(async () => /Pedro Detailing/.test(t) && /Verificado/.test(t), "pro1: panel con nombre público y estado Verificado");
   await espera(async () => /200\.000 Gs\./.test(t), "pro1: billetera real muestra 200.000 Gs. disponibles");
+  await espera(async () => !/Mis servicios/.test(t) && /rehaciendo la carga de servicios/.test(t) && (await page.locator('a[href^="/professional/"]').count()) === 0,
+               "pro1: sin enlaces a pantallas viejas (/professional/*) que no existen en arbur-dev");
   await page.screenshot({ path: `${OUT}/pro1.png`, fullPage: true });
   await ctx.close();
 }
@@ -70,7 +72,7 @@ const texto = (page) => page.locator("body").innerText();
   await page.screenshot({ path: `${OUT}/admin-sin-mfa.png` });
   await ctx.close();
 }
-// 4) Credenciales malas y Google deshabilitado
+// 4) Credenciales malas y botón de Google (se adapta a si el proveedor está habilitado o no)
 {
   const { ctx, page } = await sesion("malas");
   await page.goto(`${BASE}/login`);
@@ -79,9 +81,26 @@ const texto = (page) => page.locator("body").innerText();
   await page.click('button:has-text("Ingresar")');
   await page.waitForSelector("text=Correo o contraseña incorrectos.", { timeout: 15000 });
   pasa("contraseña incorrecta: mensaje claro, sin detalles técnicos");
+
+  const SB = process.env.NEXT_PUBLIC_SUPABASE_URL ?? readFileSync(".env.local", "utf8").match(/^NEXT_PUBLIC_SUPABASE_URL=(.+)$/m)[1].trim();
+  const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? readFileSync(".env.local", "utf8").match(/^NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=(.+)$/m)[1].trim();
+  const ajustes = await (await fetch(`${SB}/auth/v1/settings`, { headers: { apikey: KEY } })).json();
+  const externas = [];
+  await page.route("**/*", (route) => {
+    const u = route.request().url();
+    if (u.startsWith(BASE)) return route.continue();
+    if (route.request().isNavigationRequest()) externas.push(u);
+    return route.abort(); // el E2E nunca sale a Google ni a Supabase desde el navegador
+  });
+  await page.goto(`${BASE}/login`);
   await page.click('button:has-text("Continuar con Google")');
-  await page.waitForURL(/error=google/, { timeout: 15000 });
-  await espera(async () => /Todavía no se puede ingresar con Google/.test(await texto(page)), "Google sin habilitar: mensaje amable en vez de error");
+  if (ajustes.external?.google === true) {
+    await page.waitForTimeout(4000);
+    await espera(async () => externas.some((u) => u.startsWith(`${SB}/auth/v1/authorize`)), "Google HABILITADO: el botón redirige a Supabase /authorize");
+  } else {
+    await page.waitForURL(/error=google/, { timeout: 15000 });
+    await espera(async () => /Todavía no se puede ingresar con Google/.test(await texto(page)), "Google sin habilitar: mensaje amable en vez de error");
+  }
   await ctx.close();
 }
 // 5) Un cliente se vuelve profesional (RLS + trigger + billetera reales)
@@ -89,12 +108,21 @@ const texto = (page) => page.locator("body").innerText();
   const { ctx, page } = await sesion("alta-pro");
   await entrar(page, "cliente2@arbur-dev.test", /\/cliente$/);
   await page.goto(`${BASE}/pro`);
-  await page.fill("input[name=nombre_publico]", "Beto Servicios");
-  await page.click('button:has-text("Crear mi perfil profesional")');
-  await page.waitForSelector("text=Pendiente de verificación", { timeout: 20000 });
-  pasa("cliente2 crea su perfil profesional: nace Pendiente (no se auto-verifica)");
-  await espera(async () => /0 Gs\./.test(await texto(page)), "su billetera se creó sola con 0 Gs.");
+  if (await page.locator("input[name=nombre_publico]").count()) {
+    await page.fill("input[name=nombre_publico]", "Beto Servicios");
+    await page.click('button:has-text("Crear mi perfil profesional")');
+    await page.waitForSelector("text=Pendiente de verificación", { timeout: 20000 });
+    pasa("cliente2 crea su perfil profesional: nace Pendiente (no se auto-verifica)");
+    await espera(async () => /0 Gs\./.test(await texto(page)), "su billetera se creó sola con 0 Gs.");
+  } else {
+    console.log("omitido - cliente2 ya es profesional (ejecutá supabase/reset_dev.sql en arbur-dev para repetir este paso)");
+  }
   await ctx.close();
+}
+// 6) URLs inexistentes: 404 REAL (no un perfil con error de base de datos)
+for (const ruta of ["/nope", "/login."]) {
+  const r = await fetch(`${BASE}${ruta}`);
+  await espera(async () => r.status === 404, `${ruta} responde 404 real (HTTP ${r.status})`);
 }
 await browser.close();
 console.log(`\n${process.exitCode ? "HUBO FALLOS" : "TODO OK"} (${ok} verificaciones)`);
