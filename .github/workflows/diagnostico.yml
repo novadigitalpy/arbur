@@ -1,0 +1,12 @@
+# Diagnóstico temporal: si ESTE workflow mínimo también falla en ~2 s sin pasos,
+# el problema es de la cuenta/organización de GitHub (facturación, política de Actions), no del código.
+name: Diagnostico
+on:
+  push:
+    branches: [claude/wizardly-franklin-ljz91m]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Actions puede ejecutar jobs en este repositorio"
