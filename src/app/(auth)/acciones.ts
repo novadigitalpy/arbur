@@ -76,7 +76,28 @@ export async function registrarse(_: EstadoForm, fd: FormData): Promise<EstadoFo
   return { exito: "¡Listo! Te enviamos un correo para confirmar tu cuenta. Revisá también el spam." };
 }
 
+/**
+ * ¿Está habilitado Google en este proyecto de Supabase? Si no, `signInWithOAuth` igual devuelve una URL
+ * y la persona terminaría en una pantalla de error en JSON de Supabase. Se consulta antes (público, sin clave secreta).
+ * Si la consulta falla, se sigue adelante: es solo una mejora de experiencia.
+ */
+async function googleHabilitado(): Promise<boolean> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return true;
+    const ajustes = (await res.json()) as { external?: { google?: boolean } };
+    return ajustes.external?.google === true;
+  } catch {
+    return true;
+  }
+}
+
 export async function iniciarConGoogle(fd: FormData): Promise<void> {
+  if (!(await googleHabilitado())) redirect("/login?error=google");
   const supabase = await createClient();
   const next = destinoSeguro(String(fd.get("next") ?? "")) ?? "/cuenta";
   const { data, error } = await supabase.auth.signInWithOAuth({

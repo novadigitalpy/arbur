@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "bash supabase/tests/run.sh",
-    "types": "echo 'Regenerar: supabase gen types typescript --remote <db-url> --schema public > src/types/database.ts'"
+    "types": "echo 'Regenerar: supabase gen types typescript --remote <db-url> --schema public > src/types/database.ts'",
+    "predev": "node scripts/verificar-entorno.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

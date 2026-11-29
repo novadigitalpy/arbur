@@ -23,6 +23,30 @@ npm install
 npm run dev                    # http://localhost:3000
 ```
 
+## Entorno de desarrollo (arbur-dev)
+
+Todo el desarrollo y las pruebas con Auth real van contra **arbur-dev** (proyecto Supabase aparte, plan gratis). Producción
+(`arbur`) no se usa para desarrollar: `npm run dev` se niega a arrancar si `.env.local` apunta a producción
+(`scripts/verificar-entorno.mjs`).
+
+| | arbur-dev |
+|---|---|
+| Ref / URL | `jybuyqhahtyqehlzwbnj` · `https://jybuyqhahtyqehlzwbnj.supabase.co` |
+| Esquema | las 12 migraciones de `supabase/migrations/` (aplicadas con `apply_migration`) |
+| Usuarios de prueba | `supabase/seed_dev.sql` (contraseña y lista en `.env.dev-users.local`, fuera de Git) |
+
+```bash
+# .env.local apunta a arbur-dev (URL + clave publicable, ver .env.example)
+npm run dev                                                     # chequea el entorno y arranca
+NODE_USE_ENV_PROXY=1 node scripts/e2e-dev.mjs                   # E2E con Auth real (app en :3100; requiere Playwright)
+NODE_USE_ENV_PROXY=1 node scripts/mfa-admin-dev.mjs             # prueba real de MFA (aal1 vs aal2) del admin
+```
+
+- Repetir el E2E: ejecutar antes `supabase/reset_dev.sql` en arbur-dev (SQL Editor).
+- `NODE_USE_ENV_PROXY=1` solo hace falta en entornos con proxy de salida (p. ej. sesiones en la nube).
+- **Pendiente (lo habilita una persona en el panel de Supabase de arbur-dev):** proveedor Google (Authentication → Providers),
+  Site URL y Redirect URLs (`http://localhost:3000/**`). Mientras no esté, el botón de Google muestra un aviso amable.
+
 ## Calidad (todo debe pasar antes de dar un módulo por listo)
 
 ```bash
