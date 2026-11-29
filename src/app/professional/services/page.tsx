@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClientLegacy as createClient } from "@/lib/supabase/client";
 
 type Category = {
   id: string;

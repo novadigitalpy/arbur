@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClientLegacy as createClient } from "@/lib/supabase/client";
 
 type ProfileData = {
   professional_name: string | null;

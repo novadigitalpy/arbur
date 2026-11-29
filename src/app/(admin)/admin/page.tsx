@@ -1,0 +1,53 @@
+import { createClient } from "@/lib/supabase/server";
+import { exigirSesion } from "@/lib/permisos";
+import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
+import { redirect } from "next/navigation";
+
+export const metadata = { title: "Administración · Arburt" };
+
+export default async function PanelAdmin() {
+  const supabase = await createClient();
+  const ctx = await exigirSesion(supabase, "/admin");
+  if (!ctx.esAdmin) redirect("/cuenta");
+
+  if (ctx.aal !== "aal2") {
+    return (
+      <>
+        <Encabezado nombre={ctx.nombre} etiqueta="Admin" />
+        <main className="mx-auto max-w-md px-4 py-6">
+          <Tarjeta titulo="Falta la verificación en dos pasos">
+            <p className="text-sm text-slate-600">
+              Por seguridad, el panel de administración exige que actives y uses la verificación en dos pasos (MFA). Se habilita en el módulo de administración (M8).
+            </p>
+          </Tarjeta>
+        </main>
+      </>
+    );
+  }
+
+  const cuenta = async (tabla: "profesionales" | "recargas" | "verificaciones", columna: string, valor: string) => {
+    const { count } = await supabase.from(tabla).select("*", { count: "exact", head: true }).eq(columna, valor);
+    return count ?? 0;
+  };
+  const [pros, recargas, docs] = await Promise.all([
+    cuenta("profesionales", "estado_verificacion", "pendiente"),
+    cuenta("recargas", "estado", "pendiente"),
+    cuenta("verificaciones", "estado", "pendiente"),
+  ]);
+
+  return (
+    <>
+      <Encabezado nombre={ctx.nombre} etiqueta="Admin" />
+      <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
+        <h1 className="text-2xl font-semibold text-slate-900">Administración</h1>
+        <Tarjeta titulo="Pendientes de revisar">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Dato etiqueta="Profesionales" valor={pros} />
+            <Dato etiqueta="Documentos" valor={docs} />
+            <Dato etiqueta="Recargas" valor={recargas} />
+          </div>
+        </Tarjeta>
+      </main>
+    </>
+  );
+}

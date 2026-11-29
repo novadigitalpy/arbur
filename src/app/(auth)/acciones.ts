@@ -1,0 +1,115 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
+import { destinoSeguro } from "@/lib/permisos";
+import { loginSchema, nuevaPasswordSchema, recuperarSchema, registroSchema } from "@/lib/validacion/auth";
+import { erroresDeCampos } from "@/lib/validacion/comunes";
+
+export type EstadoForm =
+  | {
+      error?: string;
+      exito?: string;
+      campos?: Record<string, string[] | undefined>;
+      /** Lo que escribió la persona (nunca la contraseña), para no hacerle tipear todo de nuevo. */
+      valores?: Record<string, string>;
+    }
+  | undefined;
+
+function valoresDe(fd: FormData, claves: string[]): Record<string, string> {
+  return Object.fromEntries(claves.map((k) => [k, String(fd.get(k) ?? "")]));
+}
+
+async function urlSitio(): Promise<string> {
+  const env = process.env.NEXT_PUBLIC_SITE_URL;
+  if (env) return env.replace(/\/$/, "");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+export async function iniciarSesion(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const parsed = loginSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
+  if (!parsed.success) return { campos: erroresDeCampos(parsed.error), valores: valoresDe(fd, ["email"]) };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    console.error("[auth] login falló:", error.message);
+    return { error: "Correo o contraseña incorrectos.", valores: valoresDe(fd, ["email"]) };
+  }
+  redirect(destinoSeguro(String(fd.get("next") ?? "")) ?? "/cuenta");
+}
+
+export async function registrarse(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const parsed = registroSchema.safeParse({
+    nombre: fd.get("nombre"),
+    apellido: fd.get("apellido"),
+    telefono: fd.get("telefono"),
+    email: fd.get("email"),
+    password: fd.get("password"),
+  });
+  if (!parsed.success) return { campos: erroresDeCampos(parsed.error), valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
+
+  const quierePro = fd.get("tipo") === "profesional";
+  const supabase = await createClient();
+  const { nombre, apellido, telefono, email, password } = parsed.data;
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      // El trigger de alta toma SOLO nombre/apellido/telefono. Roles y permisos nunca salen de acá.
+      data: { nombre, apellido, telefono },
+      emailRedirectTo: `${await urlSitio()}/auth/callback?next=${quierePro ? "/pro" : "/cuenta"}`,
+    },
+  });
+  if (error) {
+    console.error("[auth] registro falló:", error.message);
+    if (/already|registered/i.test(error.message)) return { error: "Ese correo ya tiene una cuenta. Probá iniciar sesión.", valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
+    if (/password|weak|pwned|leaked/i.test(error.message))
+      return { error: "Esa contraseña es muy débil o fue filtrada. Elegí otra.", valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
+    return { error: "No pudimos crear tu cuenta. Probá de nuevo en unos minutos.", valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
+  }
+  if (data.session) redirect(quierePro ? "/pro" : "/cuenta");
+  return { exito: "¡Listo! Te enviamos un correo para confirmar tu cuenta. Revisá también el spam." };
+}
+
+export async function iniciarConGoogle(fd: FormData): Promise<void> {
+  const supabase = await createClient();
+  const next = destinoSeguro(String(fd.get("next") ?? "")) ?? "/cuenta";
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await urlSitio()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) {
+    console.error("[auth] google falló:", error?.message);
+    redirect("/login?error=google");
+  }
+  redirect(data.url);
+}
+
+export async function recuperarPassword(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const parsed = recuperarSchema.safeParse({ email: fd.get("email") });
+  if (!parsed.success) return { campos: erroresDeCampos(parsed.error), valores: valoresDe(fd, ["email"]) };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${await urlSitio()}/auth/callback?next=/nueva-password`,
+  });
+  if (error) console.error("[auth] recuperar falló:", error.message);
+  // Misma respuesta exista o no la cuenta: no revelamos qué correos están registrados.
+  return { exito: "Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva." };
+}
+
+export async function cambiarPassword(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const parsed = nuevaPasswordSchema.safeParse({ password: fd.get("password") });
+  if (!parsed.success) return { campos: erroresDeCampos(parsed.error) };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    console.error("[auth] cambiar password falló:", error.message);
+    return { error: "No pudimos cambiar la contraseña. Pedí un enlace nuevo e intentá otra vez." };
+  }
+  redirect("/cuenta");
+}

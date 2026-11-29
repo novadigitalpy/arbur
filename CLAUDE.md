@@ -1,4 +1,20 @@
 # ============================================================
+# ACTUALIZACIÓN M1 (29/11/2026) — LEE ESTO PRIMERO
+# ============================================================
+# Este archivo se escribió antes de adoptar el plano ARBURT_ARQUITECTURA.md. Donde haya
+# conflicto, MANDA EL PLANO y esta actualización. Decisiones aprobadas por Dave:
+#   · Next.js: versión estable vigente (hoy 16.x), NO la 14. `middleware.ts` ahora es `src/proxy.ts`.
+#   · Tablas en ESPAÑOL (perfiles, profesionales, pedidos, billeteras…). Las tablas en inglés
+#     (professional_profiles, professional_services, services, categories, profiles, professionals,
+#     service_requests, reviews, professional_photos) son del esquema ANTERIOR: siguen existiendo
+#     solo hasta M3 y NO se usan en código nuevo. No borrarlas sin autorización de Dave.
+#   · Las secciones 6, 9, 20 y 36 de abajo describen ese esquema anterior: son historia, no guía.
+#   · Flujo de trabajo: por MÓDULO (M0–M9 del plano): propuesta → un OK → construir completo → verificar.
+#   · Dinero: bigint en guaraníes; SOLO se mueve con las funciones fn_* del ledger.
+#   · Probar en local gratis (npm run test:db). No usar ramas pagas de Supabase hasta tener usuarios reales.
+# ============================================================
+
+# ============================================================
 # ARBUR — MASTER DEVELOPMENT INSTRUCTIONS
 # ============================================================
 

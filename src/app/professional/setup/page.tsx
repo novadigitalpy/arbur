@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClientLegacy as createClient } from "@/lib/supabase/client";
 
 export default function ProfessionalSetupPage() {
   const supabase = createClient();

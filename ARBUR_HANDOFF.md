@@ -1,3 +1,6 @@
+> **Actualización 29/11/2026:** M0 (auditoría) y M1 (fundaciones) completados en el repo. Ver README.md y
+> ARBURT_ARQUITECTURA.md. El contenido de abajo es el estado ANTERIOR a M1 (esquema en inglés), conservado como historia.
+
 # ARBUR — HANDOFF DE SESIÓN
 
 ## Objetivo
