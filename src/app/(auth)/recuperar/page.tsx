@@ -10,7 +10,7 @@ export default function RecuperarPage() {
       <p className="text-sm text-slate-600">Ingresá tu correo y te mandamos un enlace para crear una nueva.</p>
       <FormularioRecuperar />
       <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-green-700 hover:underline">Volver a ingresar</Link>
+        <Link href="/login" className="font-medium text-marca hover:underline">Volver a ingresar</Link>
       </p>
     </div>
   );

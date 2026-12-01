@@ -13,7 +13,7 @@ export function Campo({ etiqueta, errores, id, ...props }: CampoProps) {
         id={campoId}
         aria-invalid={errores?.length ? true : undefined}
         aria-describedby={errores?.length ? `${campoId}-error` : undefined}
-        className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20"
+        className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-marca focus:ring-2 focus:ring-marca/20"
         {...props}
       />
       {errores?.length ? (
@@ -34,7 +34,7 @@ export function Boton({
     "inline-flex h-12 w-full items-center justify-center rounded-xl px-5 text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
   const estilos =
     variante === "primario"
-      ? "bg-green-600 text-white hover:bg-green-700"
+      ? "bg-marca text-white hover:bg-marca-oscuro"
       : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50";
   return <button className={`${base} ${estilos} ${className}`} {...props} />;
 }

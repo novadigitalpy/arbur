@@ -30,7 +30,7 @@ export function FormularioLogin({ next }: { next?: string }) {
       <Campo etiqueta="Contraseña" name="password" type="password" autoComplete="current-password" errores={estado?.campos?.password} required />
       <Boton type="submit" disabled={pendiente}>{pendiente ? "Ingresando…" : "Ingresar"}</Boton>
       <p className="text-center text-sm">
-        <Link href="/recuperar" className="font-medium text-green-700 hover:underline">¿Olvidaste tu contraseña?</Link>
+        <Link href="/recuperar" className="font-medium text-marca hover:underline">¿Olvidaste tu contraseña?</Link>
       </p>
     </form>
   );
@@ -49,7 +49,7 @@ export function FormularioRegistro({ tipoInicial }: { tipoInicial: "cliente" | "
             ["profesional", "Ofrecer mis servicios"],
           ] as const
         ).map(([valor, texto]) => (
-          <label key={valor} className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-center text-sm font-medium text-slate-800 has-[:checked]:border-green-600 has-[:checked]:bg-green-50 has-[:checked]:text-green-800">
+          <label key={valor} className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-center text-sm font-medium text-slate-800 has-[:checked]:border-marca has-[:checked]:bg-marca-tinte has-[:checked]:text-marca-oscuro">
             <input type="radio" name="tipo" value={valor} defaultChecked={(estado?.valores?.tipo ?? tipoInicial) === valor} className="sr-only" />
             {texto}
           </label>

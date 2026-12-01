@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </form>
       <p className="text-center text-sm text-slate-600">
         ¿No tenés cuenta?{" "}
-        <Link href="/registro" className="font-medium text-green-700 hover:underline">Creá una gratis</Link>
+        <Link href="/registro" className="font-medium text-marca hover:underline">Creá una gratis</Link>
       </p>
     </div>
   );

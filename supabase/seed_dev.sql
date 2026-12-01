@@ -72,3 +72,48 @@ begin
     perform private.mover(ids[5], 'ajuste_admin', 200000, 0, null, null, 'Saldo inicial de desarrollo', 'seed-dev-pro2', ids[1]);
   end if;
 end $$;
+
+-- ---- M2: profesionales extra para probar el sitio público (solo desarrollo) ----
+-- Ciudad del Este / Automotriz llega a 3 (listado activo); Asunción / Limpieza queda con 1 ("estamos sumando").
+do $$
+declare
+  pw text := '__PASSWORD__'; cde uuid; asu uuid; srv_pulido uuid; srv_limp uuid; u record;
+  ids uuid[] := array['de000000-0000-0000-0000-000000000007', 'de000000-0000-0000-0000-000000000008']::uuid[];
+begin
+  if pw like '%PASSWORD%' then raise exception 'Falta reemplazar __PASSWORD__'; end if;
+  select id into cde from public.ciudades where slug = 'ciudad-del-este';
+  select id into asu from public.ciudades where slug = 'asuncion';
+  select id into srv_pulido from public.servicios where slug = 'detailing-y-pulido';
+  select id into srv_limp from public.servicios where slug = 'limpieza-post-obra';
+
+  for u in select * from (values
+    (1, 'pro4@arbur-dev.test', 'Paulo', 'Pulido',   '0981000007'),
+    (2, 'pro5@arbur-dev.test', 'Lucía', 'Limpieza', '0981000008')
+  ) as t(n, email, nombre, apellido, tel)
+  loop
+    if not exists (select 1 from auth.users where email = u.email) then
+      insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+        raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+      values ('00000000-0000-0000-0000-000000000000', ids[u.n], 'authenticated', 'authenticated', u.email,
+        extensions.crypt(pw, extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}',
+        jsonb_build_object('nombre', u.nombre, 'apellido', u.apellido, 'telefono', u.tel), now(), now(), '', '', '', '');
+      insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+      values (gen_random_uuid(), ids[u.n], ids[u.n]::text,
+        jsonb_build_object('sub', ids[u.n]::text, 'email', u.email, 'email_verified', true, 'phone_verified', false), 'email', now(), now(), now());
+    end if;
+  end loop;
+
+  insert into public.profesionales (perfil_id, nombre_publico, descripcion, estado_verificacion) values
+    (ids[1], 'Paulo Pulido',  'Pulido y cuidado de pintura automotriz',  'aprobado'),
+    (ids[2], 'Lucía Limpieza', 'Limpieza profunda de casas y obras',     'aprobado')
+  on conflict (perfil_id) do nothing;
+
+  insert into public.profesional_servicios (profesional_id, servicio_id, titulo, precio_desde_gs)
+  select ids[1], srv_pulido, 'Pulido completo', 380000
+  where not exists (select 1 from public.profesional_servicios x where x.profesional_id = ids[1]);
+  insert into public.profesional_servicios (profesional_id, servicio_id, titulo, precio_desde_gs)
+  select ids[2], srv_limp, 'Limpieza post obra', 250000
+  where not exists (select 1 from public.profesional_servicios x where x.profesional_id = ids[2]);
+
+  insert into public.profesional_cobertura (profesional_id, ciudad_id) values (ids[1], cde), (ids[2], asu) on conflict do nothing;
+end $$;

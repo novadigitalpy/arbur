@@ -16,7 +16,7 @@ export default async function RegistroPage({ searchParams }: { searchParams: Pro
       </form>
       <p className="text-center text-sm text-slate-600">
         ¿Ya tenés cuenta?{" "}
-        <Link href="/login" className="font-medium text-green-700 hover:underline">Ingresá</Link>
+        <Link href="/login" className="font-medium text-marca hover:underline">Ingresá</Link>
       </p>
     </div>
   );

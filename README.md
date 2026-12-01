@@ -73,3 +73,11 @@ npm run test:db                # migraciones + RLS + ledger + concurrencia + mig
 
 La seguridad real está en RLS, permisos por columna y triggers; las rutas/botones son solo experiencia de usuario.
 La clave `service_role` nunca va al navegador ni al repositorio.
+
+## M2 · Sitio público y SEO
+
+- Rutas: `/`, `/servicios`, `/servicios/[categoria]`, `/servicios/[categoria]/[ciudad]`, `/buscar`, `/profesional/[slug]`, `/como-funciona`, `/terminos` y `/privacidad` (borradores), `sitemap.xml`, `robots.txt`, imágenes Open Graph. `/<uuid>` redirige a `/profesional/<slug>`.
+- Búsqueda: función `fn_buscar_profesionales` (ranking: destacado > calificación bayesiana > trabajos > antigüedad). Sin teléfono/WhatsApp públicos.
+- Oleadas: una ciudad+categoría con menos de `min_profesionales_oleada` (config, 3) muestra "Estamos sumando profesionales", captura interesados (`interesados`) y va `noindex`.
+- Identidad "un color por oficio": `src/lib/publico/paleta.ts` + `globals.css` (`data-cat`).
+- Pruebas: `npm test`, `supabase/tests/run.sh` (SQL), `node scripts/e2e-publico-dev.mjs` (app en :3100 contra arbur-dev). Semilla de desarrollo: `supabase/seed_dev.sql`.

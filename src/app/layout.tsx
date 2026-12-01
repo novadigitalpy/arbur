@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { SITIO } from "@/lib/sitio";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -14,8 +15,10 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Arburt · Servicios a domicilio en Paraguay", template: "%s" },
-  description: "Encontrá profesionales verificados para tu casa o negocio en todo Paraguay.",
+  metadataBase: new URL(SITIO.url),
+  title: { default: `${SITIO.nombre} · ${SITIO.eslogan}`, template: "%s" },
+  description: SITIO.descripcion,
+  openGraph: { type: "website", locale: "es_PY", siteName: SITIO.nombre },
 };
 
 export default function RootLayout({

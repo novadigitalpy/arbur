@@ -24,8 +24,9 @@ select test.eq((select count(*)::text from pg_proc p join pg_namespace n on n.oi
                    and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
                '0', 'toda función de public/private fija search_path');
 select test.eq((select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                 where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')),
-               '0', 'anon no puede ejecutar ninguna función de public');
+                 where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
+                   and p.proname not in ('fn_buscar_profesionales', 'fn_combinaciones_activas')),   -- únicas funciones públicas (M2), de solo lectura
+               '0', 'anon solo ejecuta las 2 funciones de búsqueda pública (solo lectura)');
 select test.ok(not has_function_privilege('authenticated', 'private.mover(uuid, public.tipo_movimiento, bigint, bigint, uuid, uuid, text, text, uuid)', 'EXECUTE'),
                'authenticated no puede ejecutar private.mover');
 select test.ok(not has_function_privilege('authenticated', 'private.completar(uuid, uuid, boolean)', 'EXECUTE'),

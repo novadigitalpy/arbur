@@ -1,14 +1,15 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { createClientePublico } from "@/lib/supabase/publico";
 import { uuid } from "@/lib/validacion/comunes";
-import PerfilPublicoLegacy from "./PerfilPublicoLegacy";
 
 /**
- * Ruta del esquema anterior (/<uuid-del-profesional>). Cualquier otra URL (por ejemplo "/login." o "/nope")
- * devuelve un 404 REAL, en vez de intentar buscar un perfil y mostrar un error de la base de datos.
- * M2 la reemplaza por /profesional/[slug].
+ * Ruta del esquema anterior (/<uuid-del-profesional>). Si el UUID corresponde a un profesional público,
+ * redirige de forma permanente a su nueva URL /profesional/<slug>. Cualquier otra URL devuelve un 404 real.
  */
-export default async function PerfilPublicoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PerfilLegacy({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
-  return <PerfilPublicoLegacy professionalId={id} />;
+  const { data } = await createClientePublico().from("profesionales").select("slug").eq("perfil_id", id).maybeSingle();
+  if (!data?.slug) notFound();
+  permanentRedirect(`/profesional/${data.slug}`);
 }

@@ -41,14 +41,14 @@ isOneToOne: true
                   ]
                 },"categorias": {
                   Row: {
-                    "activo": boolean,"descripcion": string | null,"icono": string | null,"id": string,"nombre": string,"orden": number,"slug": string
+                    "activo": boolean,"color_clave": string,"descripcion": string | null,"icono": string | null,"id": string,"nombre": string,"orden": number,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"descripcion"?: string | null,"icono"?: string | null,"id"?: string,"nombre": string,"orden"?: number,"slug": string
+                    "activo"?: boolean,"color_clave"?: string,"descripcion"?: string | null,"icono"?: string | null,"id"?: string,"nombre": string,"orden"?: number,"slug": string
                   }
                   Update: {
-                    "activo"?: boolean,"descripcion"?: string | null,"icono"?: string | null,"id"?: string,"nombre"?: string,"orden"?: number,"slug"?: string
+                    "activo"?: boolean,"color_clave"?: string,"descripcion"?: string | null,"icono"?: string | null,"id"?: string,"nombre"?: string,"orden"?: number,"slug"?: string
                   }
                   Relationships: [
                     
@@ -197,6 +197,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profesionales"
       referencedColumns: ["perfil_id"]
+    }
+                  ]
+                },"interesados": {
+                  Row: {
+                    "categoria_id": string | null,"ciudad_id": string,"consentimiento": boolean,"creado_en": string,"email": string | null,"id": string,"origen": string,"telefono": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria_id"?: string | null,"ciudad_id": string,"consentimiento": boolean,"creado_en"?: string,"email"?: string | null,"id"?: string,"origen"?: string,"telefono"?: string | null
+                  }
+                  Update: {
+                    "categoria_id"?: string | null,"ciudad_id"?: string,"consentimiento"?: boolean,"creado_en"?: string,"email"?: string | null,"id"?: string,"origen"?: string,"telefono"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "interesados_categoria_id_fkey"
+      columns: ["categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "interesados_ciudad_id_fkey"
+      columns: ["ciudad_id"]
+isOneToOne: false
+      referencedRelation: "ciudades"
+      referencedColumns: ["id"]
     }
                   ]
                 },"mensajes": {
@@ -662,8 +688,18 @@ isOneToOne: false
 "fn_aprobar_recarga":
 { Args: { "p_recarga_id": string }; Returns: string
                            },
+"fn_buscar_profesionales":
+{ Args: { "p_calif_min"?: number,"p_categoria"?: string,"p_ciudad"?: string,"p_limite"?: number,"p_offset"?: number,"p_orden"?: string,"p_servicio"?: string,"p_texto"?: string }; Returns: {
+              "anios_experiencia": number,"calificacion_prom": number,"categorias": (string)[],"ciudades": (string)[],"descripcion": string,"destacado": boolean,"foto_path": string,"nombre_publico": string,"precio_desde_gs": number,"resenas_total": number,"servicios": (string)[],"slug": string,"total": number,"trabajos_completados": number
+            }[]
+                           },
 "fn_cancelar_pedido":
 { Args: { "p_motivo"?: string,"p_pedido_id": string }; Returns: undefined
+                           },
+"fn_combinaciones_activas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "categoria": string,"ciudad": string,"profesionales": number
+            }[]
                            },
 "fn_completar_pedido":
 { Args: { "p_pedido_id": string }; Returns: undefined

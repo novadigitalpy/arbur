@@ -4,7 +4,7 @@ export function Encabezado({ nombre, etiqueta }: { nombre: string | null; etique
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/cuenta" className="text-xl font-bold tracking-tight text-green-700">Arburt</Link>
+        <Link href="/cuenta" className="text-xl font-bold tracking-tight text-marca">Arburt</Link>
         <div className="flex items-center gap-3 text-sm">
           <span className="hidden text-slate-600 sm:inline">{nombre ?? "Mi cuenta"} · {etiqueta}</span>
           <form action="/auth/salir" method="post">

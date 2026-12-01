@@ -3,21 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #FAF8F5;
+  --foreground: #0F0B2E;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer utilities {
@@ -25,3 +18,24 @@ body {
     text-wrap: balance;
   }
 }
+
+/* Texto con el espectro completo de las 14 categorías (logo y titulares sobre fondo oscuro). */
+.espectro-claro { background-image: linear-gradient(90deg, #DA8D6D, #D2986B, #F0CA52, #8BAA63, #68AE9A, #6EACBC, #68A5C7, #839EEA, #A19CE4, #B694EC, #D08ED7, #DE8CAE, #DE889E, #9AA2AC); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.espectro { background-image: linear-gradient(90deg, #C2410C, #B45309, #EAB308, #4D7C0F, #047857, #0E7490, #0369A1, #1D4ED8, #4338CA, #6D28D9, #A21CAF, #BE185D, #BE123C, #475569); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Paleta "Un color por oficio" (M2). Cada categoría define su acento; contraste WCAG AA verificado (>= 4,5:1). */
+:root{--cat-base:#6D28D9;--cat-sobre:#FFFFFF;--cat-tinte:#F0E9FB;--cat-texto:#6D28D9;--cat-claro:#C4B5FD}
+[data-cat="hogar"]{--cat-base:#C2410C;--cat-sobre:#FFFFFF;--cat-tinte:#F9ECE7;--cat-texto:#B23C0B;--cat-claro:#DA8D6D}
+[data-cat="construccion"]{--cat-base:#B45309;--cat-sobre:#FFFFFF;--cat-tinte:#F8EEE6;--cat-texto:#A64C08;--cat-claro:#D2986B}
+[data-cat="electricidad"]{--cat-base:#EAB308;--cat-sobre:#0F0B2E;--cat-tinte:#FDF7E6;--cat-texto:#8E6D06;--cat-claro:#F0CA52}
+[data-cat="jardineria"]{--cat-base:#4D7C0F;--cat-sobre:#FFFFFF;--cat-tinte:#EDF2E7;--cat-texto:#47720E;--cat-claro:#8BAA63}
+[data-cat="limpieza"]{--cat-base:#047857;--cat-sobre:#FFFFFF;--cat-tinte:#E6F2EE;--cat-texto:#047857;--cat-claro:#68AE9A}
+[data-cat="mascotas"]{--cat-base:#0E7490;--cat-sobre:#FFFFFF;--cat-tinte:#E7F1F4;--cat-texto:#0E7490;--cat-claro:#6EACBC}
+[data-cat="plomeria"]{--cat-base:#0369A1;--cat-sobre:#FFFFFF;--cat-tinte:#E6F0F6;--cat-texto:#0369A1;--cat-claro:#68A5C7}
+[data-cat="tecnologia"]{--cat-base:#1D4ED8;--cat-sobre:#FFFFFF;--cat-tinte:#E8EDFB;--cat-texto:#1D4ED8;--cat-claro:#839EEA}
+[data-cat="clases"]{--cat-base:#4338CA;--cat-sobre:#FFFFFF;--cat-tinte:#ECEBFA;--cat-texto:#4338CA;--cat-claro:#A19CE4}
+[data-cat="automotriz"]{--cat-base:#6D28D9;--cat-sobre:#FFFFFF;--cat-tinte:#F0EAFB;--cat-texto:#6D28D9;--cat-claro:#B694EC}
+[data-cat="belleza"]{--cat-base:#A21CAF;--cat-sobre:#FFFFFF;--cat-tinte:#F6E8F7;--cat-texto:#A21CAF;--cat-claro:#D08ED7}
+[data-cat="pintura"]{--cat-base:#BE185D;--cat-sobre:#FFFFFF;--cat-tinte:#F8E8EF;--cat-texto:#BE185D;--cat-claro:#DE8CAE}
+[data-cat="eventos"]{--cat-base:#BE123C;--cat-sobre:#FFFFFF;--cat-tinte:#F8E7EC;--cat-texto:#BE123C;--cat-claro:#DE889E}
+[data-cat="otros"]{--cat-base:#475569;--cat-sobre:#FFFFFF;--cat-tinte:#EDEEF0;--cat-texto:#475569;--cat-claro:#9AA2AC}

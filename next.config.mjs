@@ -1,4 +1,10 @@
 const esDesarrollo = process.env.NODE_ENV !== "production";
+let supabaseHost = "";
+try {
+  supabaseHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+} catch {
+  supabaseHost = "";
+}
 
 // Content-Security-Policy. Next.js inyecta scripts/estilos en línea para hidratar, por eso 'unsafe-inline'
 // (una CSP con nonce exige renderizado dinámico en todo el sitio: se evalúa al endurecer en M9).
@@ -22,6 +28,10 @@ const csp = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false, // no anunciar "X-Powered-By: Next.js"
+  // Fotos de perfil y de trabajos: viven en Supabase Storage (buckets públicos avatares/trabajos).
+  images: {
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : [],
+  },
   async redirects() {
     return [{ source: "/register", destination: "/registro", permanent: true }];
   },

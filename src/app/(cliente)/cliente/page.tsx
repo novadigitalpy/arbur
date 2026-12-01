@@ -27,7 +27,7 @@ export default async function PanelCliente() {
         {!ctx.esProfesional ? (
           <Tarjeta titulo="¿Ofrecés un servicio?">
             <p className="mb-3 text-sm text-slate-600">Conseguí clientes en tu zona. Es gratis empezar.</p>
-            <Link href="/pro" className="inline-flex h-12 items-center rounded-xl bg-green-600 px-5 font-semibold text-white hover:bg-green-700">
+            <Link href="/pro" className="inline-flex h-12 items-center rounded-xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">
               Quiero ofrecer mis servicios
             </Link>
           </Tarjeta>
