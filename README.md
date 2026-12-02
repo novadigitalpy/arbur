@@ -117,3 +117,14 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Datos de cobro:** cuenta bancaria y billetera de Arburt (o los métodos que quieras) se editan, se habilitan o se pausan desde `/admin/cuentas`; los textos de ejemplo `(COMPLETAR…)` se reemplazan ahí antes de abrir la plataforma.
 - **Facturación (pendiente):** `datos_fiscales` (razón social y RUC) y `facturacion_habilitada=false` están preparados; el panel y la billetera muestran "próximamente" hasta que haya RUC y el contador defina el tratamiento de la comisión.
 - **Pruebas:** `supabase/tests/10_billetera.sql`, `npm test` y `scripts/e2e-billetera-dev.mjs` (deja a Paulo sin saldo para el E2E de pedidos).
+
+## M7 · Reseñas, reputación y reclamos
+
+- **Reseñas:** solo el cliente de un trabajo completado, una por pedido, dentro de 30 días. Nace anónima ("Cliente verificado"); el cliente puede elegir mostrar su nombre de pila. Se edita una sola vez dentro de 48 h. No admite teléfonos ni enlaces.
+- **Respuesta del profesional:** pública, editable 24 h (`/pro/resenas`). Puede denunciar una reseña con motivo; decide el admin y nunca se oculta solo por ser negativa.
+- **Reputación:** el promedio y el total del profesional se recalculan solos (solo reseñas visibles). Antes nada los actualizaba. El perfil público muestra la distribución por estrellas.
+- **Reclamos:** cliente o profesional, mientras el trabajo está en curso o hasta 7 días después de completarse; hasta 3 fotos (bucket privado `reclamos`). Un reclamo sobre un trabajo en curso lo pasa a "en reclamo" y congela la comisión y la auto-confirmación.
+- **Administrador:** `/admin/resenas` (denuncias, patrones sospechosos, reseñas bajas, ocultas) y `/admin/reclamos` (bandeja con meta de 72 h, detalle con chat e historial, tomar, escribir, resolver). Resolver = cancelar pedido, completar pedido, reembolsar comisión o rechazar; siempre pasa por las funciones del libro y queda auditado.
+- **Parámetros** (editables en `/admin/configuracion`): `dias_plazo_resena`, `horas_edicion_resena`, `horas_edicion_respuesta`, `dias_recordatorio_resena`, `max_reclamos_por_mes`, `dias_plazo_reclamo`, `horas_meta_reclamo`.
+- **Producción:** programar `private.recordatorios_resena()` una vez por día si `pg_cron` no está disponible.
+- **Pruebas:** `supabase/tests/11_resenas_reclamos.sql`, `src/lib/validacion/resenas.test.ts` y `scripts/e2e-resenas-dev.mjs` (en dev subir `max_reclamos_por_mes`).

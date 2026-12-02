@@ -20,10 +20,11 @@ export function FormularioResena({ pedidoId, resena }: { pedidoId: string; resen
       {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-slate-700">¿Cómo fue el trabajo?</legend>
+        <input type="hidden" name="calificacion" value={cal || ""} />
         <div className="flex gap-1" role="radiogroup">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer">
-              <input type="radio" name="calificacion" value={n} checked={cal === n} onChange={() => setCal(n)} className="sr-only" data-testid={`estrella-${n}`} aria-label={`${n} estrella${n === 1 ? "" : "s"}`} />
+              <input type="radio" value={n} checked={cal === n} onChange={() => setCal(n)} className="sr-only" data-testid={`estrella-${n}`} aria-label={`${n} estrella${n === 1 ? "" : "s"}`} />
               <span aria-hidden className={`inline-flex h-12 w-12 items-center justify-center text-4xl ${n <= cal ? "text-amber-500" : "text-slate-300"}`}>★</span>
             </label>
           ))}
