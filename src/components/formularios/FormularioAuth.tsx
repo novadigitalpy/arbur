@@ -36,11 +36,12 @@ export function FormularioLogin({ next }: { next?: string }) {
   );
 }
 
-export function FormularioRegistro({ tipoInicial }: { tipoInicial: "cliente" | "profesional" }) {
+export function FormularioRegistro({ tipoInicial, refCodigo }: { tipoInicial: "cliente" | "profesional"; refCodigo?: string }) {
   const [estado, accion, pendiente] = useActionState(registrarse, undefined);
   return (
     <form action={accion} className="space-y-4" noValidate>
       <Mensajes estado={estado} />
+      {refCodigo ? <input type="hidden" name="ref" value={refCodigo} /> : null}
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="mb-1.5 text-sm font-medium text-slate-700">¿Qué querés hacer?</legend>
         {(

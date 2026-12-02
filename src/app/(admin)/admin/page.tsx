@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { exigirSesion } from "@/lib/permisos";
 import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export const metadata = { title: "Administración · Arburt" };
@@ -47,6 +48,10 @@ export default async function PanelAdmin() {
             <Dato etiqueta="Recargas" valor={recargas} />
           </div>
         </Tarjeta>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href="/admin/verificaciones" className="inline-flex h-12 items-center justify-center rounded-xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">Verificaciones</Link>
+          <Link href="/admin/invitaciones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Invitaciones</Link>
+        </div>
       </main>
     </>
   );

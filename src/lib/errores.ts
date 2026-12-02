@@ -26,6 +26,11 @@ const MENSAJES: Record<string, string> = {
   ESTADO_INVALIDO: "Esa acción no se puede hacer en el estado actual.",
   TRANSICION_INVALIDA: "Ese cambio de estado no está permitido.",
   YA_REEMBOLSADO: "Este pedido ya fue reembolsado.",
+  PROFESIONAL_NO_EXISTE: "Primero creá tu perfil profesional.",
+  PERFIL_INCOMPLETO: "Falta completar tu perfil antes de enviarlo.",
+  DEMASIADOS_ARCHIVOS: "Llegaste al máximo de archivos permitidos.",
+  RUTA_INVALIDA: "Archivo no válido.",
+  INVITACION_INVALIDA: "Ese código de invitación no es válido o ya se usó.",
   PLAN_NO_DISPONIBLE: "Ese plan no está disponible.",
 };
 

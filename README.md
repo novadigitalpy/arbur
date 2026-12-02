@@ -81,3 +81,11 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - Oleadas: una ciudad+categoría con menos de `min_profesionales_oleada` (config, 3) muestra "Estamos sumando profesionales", captura interesados (`interesados`) y va `noindex`.
 - Identidad "un color por oficio": `src/lib/publico/paleta.ts` + `globals.css` (`data-cat`).
 - Pruebas: `npm test`, `supabase/tests/run.sh` (SQL), `node scripts/e2e-publico-dev.mjs` (app en :3100 contra arbur-dev). Semilla de desarrollo: `supabase/seed_dev.sql`.
+
+## M3 · Cuentas y onboarding
+
+- **Profesional:** asistente de 5 pasos (`/pro/perfil`, `/pro/servicios`, `/pro/zonas`, `/pro/fotos`, `/pro/verificacion`). Las fotos se achican en el celular y se suben directo a Storage (carpeta propia); luego `fn_enviar_verificacion` valida que el perfil esté completo y pasa a "en revisión".
+- **Admin (con MFA):** `/admin/verificaciones` (cola, documentos con URL firmada de 60 s y auditoría, aprobar/rechazar con motivo, suspender/reactivar, purga de imágenes vencidas) y `/admin/invitaciones` (enlaces de profesional fundador).
+- **Cliente:** `/cliente/perfil`, `/cliente/direcciones` y `/completar-perfil` (pide el teléfono a quienes entran con Google).
+- **Retención de documentos:** `dias_retencion_documentos` (30). Pendiente de revisión legal. La purga hoy es un botón del admin; automatizarla queda para M8/M9.
+- **Pruebas:** `supabase/tests/07_onboarding.sql`, `npm test`, `scripts/e2e-onboarding-dev.mjs` (Auth y Storage reales en arbur-dev; repetir con `supabase/reset_pro3_dev.sql`).

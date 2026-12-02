@@ -50,8 +50,8 @@ const texto = (page) => page.locator("body").innerText();
   const t = await texto(page);
   await espera(async () => /Pedro Detailing/.test(t) && /Verificado/.test(t), "pro1: panel con nombre público y estado Verificado");
   await espera(async () => /200\.000 Gs\./.test(t), "pro1: billetera real muestra 200.000 Gs. disponibles");
-  await espera(async () => !/Mis servicios/.test(t) && /rehaciendo la carga de servicios/.test(t) && (await page.locator('a[href^="/professional/"]').count()) === 0,
-               "pro1: sin enlaces a pantallas viejas (/professional/*) que no existen en arbur-dev");
+  await espera(async () => /Tu perfil público/.test(t) && (await page.locator('a[href^="/professional/"]').count()) === 0,
+               "pro1: panel de verificado con su perfil público y sin enlaces a pantallas viejas (/professional/*)");
   await page.screenshot({ path: `${OUT}/pro1.png`, fullPage: true });
   await ctx.close();
 }
@@ -59,7 +59,7 @@ const texto = (page) => page.locator("body").innerText();
   const { ctx, page } = await sesion("pro3");
   await entrar(page, "pro3@arbur-dev.test", /\/pro$/);
   const t = await texto(page);
-  await espera(async () => /Pendiente de verificación/.test(t), "pro3: se ve Pendiente de verificación");
+  await espera(async () => /Perfil incompleto|En revisión|Necesita correcciones|Verificado/.test(t), "pro3: se ve el estado de su perfil");
   await espera(async () => /0 Gs\./.test(t) && !/200\.000/.test(t), "pro3: no ve el saldo de otro profesional");
   await ctx.close();
 }
@@ -111,9 +111,10 @@ const texto = (page) => page.locator("body").innerText();
   if (await page.locator("input[name=nombre_publico]").count()) {
     await page.fill("input[name=nombre_publico]", "Beto Servicios");
     await page.click('button:has-text("Crear mi perfil profesional")');
-    await page.waitForSelector("text=Pendiente de verificación", { timeout: 20000 });
-    pasa("cliente2 crea su perfil profesional: nace Pendiente (no se auto-verifica)");
-    await espera(async () => /0 Gs\./.test(await texto(page)), "su billetera se creó sola con 0 Gs.");
+    await page.waitForURL("**/pro/perfil", { timeout: 20000 });
+    pasa("cliente2 crea su perfil profesional y pasa al asistente de onboarding");
+    await page.goto(`${BASE}/pro`);
+    await espera(async () => /Perfil incompleto/.test(await texto(page)) && /0 Gs\./.test(await texto(page)), "nace sin verificar (no se auto-verifica) y su billetera se creó sola con 0 Gs.");
   } else {
     console.log("omitido - cliente2 ya es profesional (ejecutá supabase/reset_dev.sql en arbur-dev para repetir este paso)");
   }

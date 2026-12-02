@@ -35,7 +35,7 @@ describe("paleta", () => {
 
 describe("JSON-LD", () => {
   const base: PerfilPublico = {
-    slug: "x", perfilId: "p", nombre: "Pedro", fotoPath: null, descripcion: null, anios: null, calificacion: 0, resenasTotal: 0,
+    slug: "x", perfilId: "p", nombre: "Pedro", fotoPath: null, descripcion: null, anios: null, fundador: false, antecedentes: false, calificacion: 0, resenasTotal: 0,
     trabajos: 0, destacado: false, creadoEn: "2026-01-01", servicios: [], zonas: [], fotos: [], resenas: [],
   };
   it("sin reseñas reales no publica aggregateRating", () => {

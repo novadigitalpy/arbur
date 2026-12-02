@@ -8,6 +8,7 @@ export type Contexto = {
   userId: string;
   email: string | undefined;
   nombre: string | null;
+  telefono: string | null;
   esAdmin: boolean;
   esProfesional: boolean;
   /** Nivel de autenticación de la sesión: 'aal2' = pasó MFA (obligatorio para admin). */
@@ -23,7 +24,7 @@ export async function obtenerContexto(supabase: SupabaseClient<Database>): Promi
   if (!user) return null;
 
   const [{ data: perfil }, { data: pro }, { data: aal }] = await Promise.all([
-    supabase.from("perfiles").select("nombre, es_admin, estado").eq("id", user.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, telefono, es_admin, estado").eq("id", user.id).maybeSingle(),
     supabase.from("profesionales").select("perfil_id").eq("perfil_id", user.id).maybeSingle(),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
@@ -32,6 +33,7 @@ export async function obtenerContexto(supabase: SupabaseClient<Database>): Promi
     userId: user.id,
     email: user.email,
     nombre: perfil?.nombre ?? null,
+    telefono: perfil?.telefono ?? null,
     esAdmin: perfil?.es_admin ?? false,
     esProfesional: !!pro,
     aal: aal?.currentLevel === "aal2" ? "aal2" : "aal1",
@@ -58,4 +60,12 @@ export async function exigirSesion(supabase: SupabaseClient<Database>, destino: 
 export function destinoSeguro(next: string | null | undefined): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
   return next;
+}
+
+/** Para pantallas de administración: exige sesión, rol admin y MFA (aal2). La seguridad real está en RLS/funciones. */
+export async function exigirAdmin(supabase: SupabaseClient<Database>, destino: string): Promise<Contexto> {
+  const ctx = await exigirSesion(supabase, destino);
+  if (!ctx.esAdmin) redirect("/cuenta");
+  if (ctx.aal !== "aal2") redirect("/admin");
+  return ctx;
 }

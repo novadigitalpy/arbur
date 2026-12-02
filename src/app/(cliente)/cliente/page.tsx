@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { exigirSesion } from "@/lib/permisos";
 import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
+import { Notificaciones } from "@/components/ui/Notificaciones";
 
 export const metadata = { title: "Mi cuenta · Arburt" };
 
@@ -16,6 +17,13 @@ export default async function PanelCliente() {
       <Encabezado nombre={ctx.nombre} etiqueta="Cliente" />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <h1 className="text-2xl font-semibold text-slate-900">Hola{ctx.nombre ? `, ${ctx.nombre}` : ""} 👋</h1>
+        <Notificaciones supabase={supabase} />
+        <Tarjeta titulo="Tu cuenta">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Link href="/cliente/perfil" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mis datos</Link>
+            <Link href="/cliente/direcciones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mis direcciones</Link>
+          </div>
+        </Tarjeta>
         <Tarjeta titulo="Tus pedidos">
           <div className="grid grid-cols-2 gap-3">
             <Dato etiqueta="Pedidos" valor={count ?? 0} />

@@ -13,7 +13,8 @@ const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, de
 const page = await ctx.newPage();
 page.on("pageerror", (e) => falla(`error JS ${e}`));
 const malas = [];
-page.on("response", (r) => { if (r.status() >= 500) malas.push(`${r.status()} ${r.url()}`); });
+page.on("response", (r) => { // El optimizador de imágenes de Next no sale por el proxy de este contenedor de pruebas (en un hosting normal sí): se excluye.
+  if (r.status() >= 500 && !r.url().includes("/_next/image")) malas.push(`${r.status()} ${r.url()}`); });
 const txt = () => page.locator("body").innerText();
 const sinScrollX = async (n) => chequea(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sin scroll horizontal: ${n}`);
 

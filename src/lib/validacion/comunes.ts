@@ -34,4 +34,5 @@ export const montoGs = z.coerce
   .positive("El monto debe ser mayor a cero.")
   .max(1_000_000_000, "El monto es demasiado alto.");
 
-export const uuid = z.string().uuid();
+/** Formato UUID (cualquier versión): z.uuid() de zod 4 exige bits de versión que los UUID de prueba no cumplen. */
+export const uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Identificador no válido.");

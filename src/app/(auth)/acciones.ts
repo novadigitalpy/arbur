@@ -54,6 +54,9 @@ export async function registrarse(_: EstadoForm, fd: FormData): Promise<EstadoFo
   if (!parsed.success) return { campos: erroresDeCampos(parsed.error), valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
 
   const quierePro = fd.get("tipo") === "profesional";
+  // Invitación de fundador: solo con formato válido (se canjea al crear el perfil profesional).
+  const ref = /^[A-Fa-f0-9]{10}$/.test(String(fd.get("ref") ?? "")) ? String(fd.get("ref")).toUpperCase() : null;
+  const destinoPro = ref ? `/pro?ref=${ref}` : "/pro";
   const supabase = await createClient();
   const { nombre, apellido, telefono, email, password } = parsed.data;
   const { data, error } = await supabase.auth.signUp({
@@ -62,7 +65,7 @@ export async function registrarse(_: EstadoForm, fd: FormData): Promise<EstadoFo
     options: {
       // El trigger de alta toma SOLO nombre/apellido/telefono. Roles y permisos nunca salen de acá.
       data: { nombre, apellido, telefono },
-      emailRedirectTo: `${await urlSitio()}/auth/callback?next=${quierePro ? "/pro" : "/cuenta"}`,
+      emailRedirectTo: `${await urlSitio()}/auth/callback?next=${encodeURIComponent(quierePro ? destinoPro : "/cuenta")}`,
     },
   });
   if (error) {
@@ -72,7 +75,7 @@ export async function registrarse(_: EstadoForm, fd: FormData): Promise<EstadoFo
       return { error: "Esa contraseña es muy débil o fue filtrada. Elegí otra.", valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
     return { error: "No pudimos crear tu cuenta. Probá de nuevo en unos minutos.", valores: valoresDe(fd, ["tipo", "nombre", "apellido", "telefono", "email"]) };
   }
-  if (data.session) redirect(quierePro ? "/pro" : "/cuenta");
+  if (data.session) redirect(quierePro ? destinoPro : "/cuenta");
   return { exito: "¡Listo! Te enviamos un correo para confirmar tu cuenta. Revisá también el spam." };
 }
 

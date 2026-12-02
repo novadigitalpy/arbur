@@ -199,6 +199,67 @@ isOneToOne: false
       referencedColumns: ["perfil_id"]
     }
                   ]
+                },"invitaciones": {
+                  Row: {
+                    "activa": boolean,"categoria_id": string | null,"ciudad_id": string | null,"codigo": string,"creado_en": string,"creado_por": string | null,"id": string,"nota": string | null,"usos": number,"usos_max": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activa"?: boolean,"categoria_id"?: string | null,"ciudad_id"?: string | null,"codigo": string,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nota"?: string | null,"usos"?: number,"usos_max"?: number
+                  }
+                  Update: {
+                    "activa"?: boolean,"categoria_id"?: string | null,"ciudad_id"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"nota"?: string | null,"usos"?: number,"usos_max"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitaciones_categoria_id_fkey"
+      columns: ["categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "invitaciones_ciudad_id_fkey"
+      columns: ["ciudad_id"]
+isOneToOne: false
+      referencedRelation: "ciudades"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "invitaciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitaciones_canjes": {
+                  Row: {
+                    "creado_en": string,"invitacion_id": string,"profesional_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"invitacion_id": string,"profesional_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"invitacion_id"?: string,"profesional_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitaciones_canjes_invitacion_id_fkey"
+      columns: ["invitacion_id"]
+isOneToOne: false
+      referencedRelation: "invitaciones"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "invitaciones_canjes_profesional_id_fkey"
+      columns: ["profesional_id"]
+isOneToOne: true
+      referencedRelation: "profesionales"
+      referencedColumns: ["perfil_id"]
+    }
+                  ]
                 },"interesados": {
                   Row: {
                     "categoria_id": string | null,"ciudad_id": string,"consentimiento": boolean,"creado_en": string,"email": string | null,"id": string,"origen": string,"telefono": string | null
@@ -467,14 +528,14 @@ isOneToOne: false
                   ]
                 },"profesionales": {
                   Row: {
-                    "actualizado_en": string,"anios_experiencia": number | null,"calificacion_prom": number,"creado_en": string,"descripcion": string | null,"destacado_hasta": string | null,"estado_verificacion": Database["public"]['Enums']["estado_verificacion"],"foto_path": string | null,"nombre_publico": string,"perfil_id": string,"resenas_total": number,"slug": string,"tiempo_resp_prom_min": number | null,"trabajos_completados": number,"visible": boolean
+                    "actualizado_en": string,"anios_experiencia": number | null,"calificacion_prom": number,"creado_en": string,"descripcion": string | null,"destacado_hasta": string | null,"estado_verificacion": Database["public"]['Enums']["estado_verificacion"],"foto_path": string | null,"nombre_publico": string,"perfil_id": string,"resenas_total": number,"slug": string,"tiempo_resp_prom_min": number | null,"trabajos_completados": number,"visible": boolean,"fundador": boolean,"insignia_antecedentes": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"anios_experiencia"?: number | null,"calificacion_prom"?: number,"creado_en"?: string,"descripcion"?: string | null,"destacado_hasta"?: string | null,"estado_verificacion"?: Database["public"]['Enums']["estado_verificacion"],"foto_path"?: string | null,"nombre_publico": string,"perfil_id": string,"resenas_total"?: number,"slug"?: string,"tiempo_resp_prom_min"?: number | null,"trabajos_completados"?: number,"visible"?: boolean
+                    "actualizado_en"?: string,"anios_experiencia"?: number | null,"calificacion_prom"?: number,"creado_en"?: string,"descripcion"?: string | null,"destacado_hasta"?: string | null,"estado_verificacion"?: Database["public"]['Enums']["estado_verificacion"],"foto_path"?: string | null,"nombre_publico": string,"perfil_id": string,"resenas_total"?: number,"slug"?: string,"tiempo_resp_prom_min"?: number | null,"trabajos_completados"?: number,"visible"?: boolean,"fundador"?: boolean,"insignia_antecedentes"?: boolean
                   }
                   Update: {
-                    "actualizado_en"?: string,"anios_experiencia"?: number | null,"calificacion_prom"?: number,"creado_en"?: string,"descripcion"?: string | null,"destacado_hasta"?: string | null,"estado_verificacion"?: Database["public"]['Enums']["estado_verificacion"],"foto_path"?: string | null,"nombre_publico"?: string,"perfil_id"?: string,"resenas_total"?: number,"slug"?: string,"tiempo_resp_prom_min"?: number | null,"trabajos_completados"?: number,"visible"?: boolean
+                    "actualizado_en"?: string,"anios_experiencia"?: number | null,"calificacion_prom"?: number,"creado_en"?: string,"descripcion"?: string | null,"destacado_hasta"?: string | null,"estado_verificacion"?: Database["public"]['Enums']["estado_verificacion"],"foto_path"?: string | null,"nombre_publico"?: string,"perfil_id"?: string,"resenas_total"?: number,"slug"?: string,"tiempo_resp_prom_min"?: number | null,"trabajos_completados"?: number,"visible"?: boolean,"fundador"?: boolean,"insignia_antecedentes"?: boolean
                   }
                   Relationships: [
                     {
@@ -629,14 +690,14 @@ isOneToOne: false
                   ]
                 },"verificaciones": {
                   Row: {
-                    "creado_en": string,"estado": Database["public"]['Enums']["estado_documento"],"id": string,"motivo_rechazo": string | null,"path": string,"profesional_id": string,"revisado_en": string | null,"revisado_por": string | null,"tipo": Database["public"]['Enums']["tipo_verificacion"]
+                    "creado_en": string,"estado": Database["public"]['Enums']["estado_documento"],"id": string,"motivo_rechazo": string | null,"path": string,"profesional_id": string,"revisado_en": string | null,"revisado_por": string | null,"tipo": Database["public"]['Enums']["tipo_verificacion"],"purgado_en": string | null,"purgar_desde": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_documento"],"id"?: string,"motivo_rechazo"?: string | null,"path": string,"profesional_id": string,"revisado_en"?: string | null,"revisado_por"?: string | null,"tipo": Database["public"]['Enums']["tipo_verificacion"]
+                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_documento"],"id"?: string,"motivo_rechazo"?: string | null,"path": string,"profesional_id": string,"revisado_en"?: string | null,"revisado_por"?: string | null,"tipo": Database["public"]['Enums']["tipo_verificacion"],"purgado_en"?: string | null,"purgar_desde"?: string | null
                   }
                   Update: {
-                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_documento"],"id"?: string,"motivo_rechazo"?: string | null,"path"?: string,"profesional_id"?: string,"revisado_en"?: string | null,"revisado_por"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_verificacion"]
+                    "creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_documento"],"id"?: string,"motivo_rechazo"?: string | null,"path"?: string,"profesional_id"?: string,"revisado_en"?: string | null,"revisado_por"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_verificacion"],"purgado_en"?: string | null,"purgar_desde"?: string | null
                   }
                   Relationships: [
                     {
@@ -691,6 +752,37 @@ isOneToOne: false
 "fn_buscar_profesionales":
 { Args: { "p_calif_min"?: number,"p_categoria"?: string,"p_ciudad"?: string,"p_limite"?: number,"p_offset"?: number,"p_orden"?: string,"p_servicio"?: string,"p_texto"?: string }; Returns: {
               "anios_experiencia": number,"calificacion_prom": number,"categorias": (string)[],"ciudades": (string)[],"descripcion": string,"destacado": boolean,"foto_path": string,"nombre_publico": string,"precio_desde_gs": number,"resenas_total": number,"servicios": (string)[],"slug": string,"total": number,"trabajos_completados": number
+            }[]
+                           },
+"fn_canjear_invitacion":
+{ Args: { "p_codigo": string }; Returns: undefined
+                           },
+"fn_crear_invitacion":
+{ Args: { "p_categoria"?: string,"p_ciudad"?: string,"p_nota"?: string,"p_usos_max"?: number }; Returns: string
+                           },
+"fn_documentos_a_purgar":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"path": string
+            }[]
+                           },
+"fn_enviar_verificacion":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"fn_marcar_purgados":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"fn_registrar_vista_documentos":
+{ Args: { "p_profesional_id": string }; Returns: undefined
+                           },
+"fn_resolver_verificacion":
+{ Args: { "p_aprobar": boolean,"p_motivo"?: string,"p_profesional_id": string }; Returns: undefined
+                           },
+"fn_suspender_profesional":
+{ Args: { "p_motivo"?: string,"p_profesional_id": string,"p_suspender": boolean }; Returns: undefined
+                           },
+"fn_validar_invitacion":
+{ Args: { "p_codigo": string }; Returns: {
+              "categoria": string,"ciudad": string
             }[]
                            },
 "fn_cancelar_pedido":

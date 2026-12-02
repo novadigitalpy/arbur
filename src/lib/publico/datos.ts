@@ -78,7 +78,7 @@ export async function buscarProfesionales(a: ArgsBusqueda): Promise<{ filas: Pro
 
 export type PerfilPublico = {
   slug: string; perfilId: string; nombre: string; fotoPath: string | null; descripcion: string | null;
-  anios: number | null; calificacion: number; resenasTotal: number; trabajos: number; destacado: boolean; creadoEn: string;
+  anios: number | null; fundador: boolean; antecedentes: boolean; calificacion: number; resenasTotal: number; trabajos: number; destacado: boolean; creadoEn: string;
   servicios: { titulo: string; descripcion: string | null; precio: number | null; unidad: string | null; servicio: string; categoria: { nombre: string; slug: string; color: string } }[];
   zonas: { ciudad: string; slug: string; departamento: string }[];
   fotos: { path: string; descripcion: string | null }[];
@@ -89,7 +89,7 @@ export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null>
   return conCache(["perfil", slug], 300, async () => {
     const db = createClientePublico();
     const { data: p, error } = await db.from("profesionales")
-      .select("perfil_id, slug, nombre_publico, foto_path, descripcion, anios_experiencia, calificacion_prom, resenas_total, trabajos_completados, destacado_hasta, creado_en")
+      .select("perfil_id, slug, nombre_publico, foto_path, descripcion, anios_experiencia, calificacion_prom, resenas_total, trabajos_completados, destacado_hasta, creado_en, fundador, insignia_antecedentes")
       .eq("slug", slug).maybeSingle();
     if (error) throw error;
     if (!p) return null;
@@ -104,7 +104,7 @@ export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null>
     for (const r of [srv, cob, fot, res]) if (r.error) throw r.error;
     return {
       slug: p.slug, perfilId: p.perfil_id, nombre: p.nombre_publico, fotoPath: p.foto_path, descripcion: p.descripcion,
-      anios: p.anios_experiencia, calificacion: Number(p.calificacion_prom), resenasTotal: p.resenas_total, trabajos: p.trabajos_completados,
+      anios: p.anios_experiencia, fundador: p.fundador, antecedentes: p.insignia_antecedentes, calificacion: Number(p.calificacion_prom), resenasTotal: p.resenas_total, trabajos: p.trabajos_completados,
       destacado: !!p.destacado_hasta && new Date(p.destacado_hasta) > new Date(), creadoEn: p.creado_en,
       servicios: (srv.data ?? []).map((s) => ({
         titulo: s.titulo, descripcion: s.descripcion, precio: s.precio_desde_gs, unidad: s.unidad,
