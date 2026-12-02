@@ -78,7 +78,7 @@ export async function buscarProfesionales(a: ArgsBusqueda): Promise<{ filas: Pro
 
 export type PerfilPublico = {
   slug: string; perfilId: string; nombre: string; fotoPath: string | null; descripcion: string | null;
-  anios: number | null; fundador: boolean; antecedentes: boolean; calificacion: number; resenasTotal: number; trabajos: number; destacado: boolean; creadoEn: string;
+  anios: number | null; fundador: boolean; antecedentes: boolean; plan: string | null; calificacion: number; resenasTotal: number; trabajos: number; destacado: boolean; creadoEn: string;
   servicios: { titulo: string; descripcion: string | null; precio: number | null; unidad: string | null; servicio: string; categoria: { nombre: string; slug: string; color: string } }[];
   zonas: { ciudad: string; slug: string; departamento: string }[];
   fotos: { path: string; descripcion: string | null }[];
@@ -93,18 +93,19 @@ export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null>
       .eq("slug", slug).maybeSingle();
     if (error) throw error;
     if (!p) return null;
-    const [srv, cob, fot, res] = await Promise.all([
+    const [srv, cob, fot, res, plan] = await Promise.all([
       db.from("profesional_servicios")
         .select("titulo, descripcion, precio_desde_gs, unidad, servicios(nombre, categorias(nombre, slug, color_clave))")
         .eq("profesional_id", p.perfil_id).eq("activo", true).order("creado_en"),
       db.from("profesional_cobertura").select("ciudades(nombre, slug, departamentos(nombre))").eq("profesional_id", p.perfil_id),
       db.from("fotos_trabajos").select("path, descripcion").eq("profesional_id", p.perfil_id).order("orden").limit(12),
       db.from("resenas").select("id, calificacion, comentario, respuesta_pro, creado_en").eq("profesional_id", p.perfil_id).order("creado_en", { ascending: false }).limit(10),
+      db.from("profesional_plan_publico").select("etiqueta").eq("profesional_id", p.perfil_id).gt("hasta", new Date().toISOString()).maybeSingle(),
     ]);
-    for (const r of [srv, cob, fot, res]) if (r.error) throw r.error;
+    for (const r of [srv, cob, fot, res, plan]) if (r.error) throw r.error;
     return {
       slug: p.slug, perfilId: p.perfil_id, nombre: p.nombre_publico, fotoPath: p.foto_path, descripcion: p.descripcion,
-      anios: p.anios_experiencia, fundador: p.fundador, antecedentes: p.insignia_antecedentes, calificacion: Number(p.calificacion_prom), resenasTotal: p.resenas_total, trabajos: p.trabajos_completados,
+      anios: p.anios_experiencia, fundador: p.fundador, antecedentes: p.insignia_antecedentes, plan: plan.data?.etiqueta ?? null, calificacion: Number(p.calificacion_prom), resenasTotal: p.resenas_total, trabajos: p.trabajos_completados,
       destacado: !!p.destacado_hasta && new Date(p.destacado_hasta) > new Date(), creadoEn: p.creado_en,
       servicios: (srv.data ?? []).map((s) => ({
         titulo: s.titulo, descripcion: s.descripcion, precio: s.precio_desde_gs, unidad: s.unidad,

@@ -95,7 +95,7 @@ select test.eq((select count(*)::text from public.perfiles where id = :'c1'), '0
 -- ===== Cotizar exige saldo (billetera prepago) =====
 select test.throws(format('select public.fn_enviar_cotizacion(%L, 400000, ''Hago el trabajo'')', :'ped_id'), 'SALDO_INSUFICIENTE', 'sin saldo no se cotiza');
 select test.root();
-select public.fn_solicitar_recarga(1, 'x', 'x', null) where false;   -- (la firma existe)
+select public.fn_solicitar_recarga(1, 'x', 'x', null, null) where false;   -- (la firma existe)
 update public.billeteras set saldo_gs = 100000 where profesional_id in (:'p1', :'p2');   -- fondeo directo solo para esta prueba
 select test.login(:'p3');
 select test.throws(format('select public.fn_enviar_cotizacion(%L, 400000)', :'ped_id'), 'PROFESIONAL_NO_APROBADO', 'pendiente no cotiza');

@@ -51,6 +51,11 @@ export default async function PanelAdmin() {
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Link href="/admin/verificaciones" className="inline-flex h-12 items-center justify-center rounded-xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">Verificaciones</Link>
           <Link href="/admin/invitaciones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Invitaciones</Link>
+          <Link href="/admin/recargas" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Recargas</Link>
+          <Link href="/admin/billeteras" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Billeteras</Link>
+          <Link href="/admin/finanzas" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Finanzas</Link>
+          <Link href="/admin/planes" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Planes</Link>
+          <Link href="/admin/comisiones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Comisiones</Link>
           <Link href="/admin/notificaciones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Avisos</Link>
           <Link href="/admin/mensajes" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mensajes</Link>
           <Link href="/admin/configuracion" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Parámetros</Link>

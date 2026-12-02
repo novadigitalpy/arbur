@@ -172,8 +172,14 @@ const sinAuth = await fetch(`${BASE}/api/despachar`, { method: "POST" });
 chk(sinAuth.status === 401, "despachador: sin clave devuelve 401");
 const malAuth = await fetch(`${BASE}/api/despachar`, { method: "POST", headers: { authorization: "Bearer " + "x".repeat(64) } });
 chk(malAuth.status === 401, "despachador: con clave equivocada devuelve 401");
-const res = await fetch(`${BASE}/api/despachar`, { method: "POST", headers: { authorization: `Bearer ${SECRETO}` } });
-const resumen = await res.json();
+// La cola puede tener muchos avisos de otras pruebas: se despacha por tandas (50 por vez) hasta vaciarla.
+let res, resumen = { revisadas: 0, push_ok: 0, correos_ok: 0, dispositivos_borrados: 0, reintentos: 0, errores: 0 };
+for (let i = 0; i < 12; i++) {
+  res = await fetch(`${BASE}/api/despachar`, { method: "POST", headers: { authorization: `Bearer ${SECRETO}` } });
+  const r = await res.json();
+  for (const k of Object.keys(resumen)) resumen[k] += r[k] ?? 0;
+  if (!r.revisadas || r.revisadas < 50) break;
+}
 chk(res.status === 200 && resumen.revisadas >= 2, `despachador: procesó la cola (${JSON.stringify(resumen)})`);
 const { data: filas } = await pro2.from("notificaciones").select("canales_enviados, intentos, procesada_en, titulo").eq("titulo", "Aviso de prueba E2E").order("creado_en", { ascending: false }).limit(1);
 const cn = filas?.[0]?.canales_enviados ?? {};

@@ -9,10 +9,10 @@ create function test.saldo(p uuid) returns text language sql as $$
 
 -- ===== A. Recarga con comprobante + aprobación del admin =====
 select test.login(:'p1');
-select test.throws(format('select public.fn_solicitar_recarga(1000, ''transferencia'', %L)', :'p1' || '/pago.jpg'), 'MONTO_MENOR_AL_MINIMO', 'recarga bajo el mínimo');
-select test.throws(format('select public.fn_solicitar_recarga(100000, ''transferencia'', %L)', :'p2' || '/pago.jpg'), 'COMPROBANTE_INVALIDO', 'comprobante de otra carpeta');
-select public.fn_solicitar_recarga(100000, 'transferencia', :'p1' || '/pago.jpg', 'idem-recarga-1') as rec1 \gset
-select test.eq(public.fn_solicitar_recarga(100000, 'transferencia', :'p1' || '/pago.jpg', 'idem-recarga-1')::text, :'rec1', 'reintento de recarga no duplica');
+select test.throws(format('select public.fn_solicitar_recarga(1000, ''Transferencia bancaria'', %L)', :'p1' || '/recarga-123e4567-e89b-42d3-a456-426614174000.jpg'), 'MONTO_MENOR_AL_MINIMO', 'recarga bajo el mínimo');
+select test.throws(format('select public.fn_solicitar_recarga(100000, ''Transferencia bancaria'', %L)', :'p2' || '/recarga-123e4567-e89b-42d3-a456-426614174000.jpg'), 'COMPROBANTE_INVALIDO', 'comprobante de otra carpeta');
+select public.fn_solicitar_recarga(100000, 'Transferencia bancaria', :'p1' || '/recarga-123e4567-e89b-42d3-a456-426614174000.jpg', 'idem-recarga-1', 'REF-0001') as rec1 \gset
+select test.eq(public.fn_solicitar_recarga(100000, 'Transferencia bancaria', :'p1' || '/recarga-123e4567-e89b-42d3-a456-426614174000.jpg', 'idem-recarga-1', 'REF-0001')::text, :'rec1', 'reintento de recarga no duplica');
 select test.eq(test.saldo(:'p1'), '0/0', 'recarga pendiente no acredita saldo');
 select test.throws(format('select public.fn_aprobar_recarga(%L)', :'rec1'), 'NO_AUTORIZADO', 'profesional no aprueba su propia recarga');
 select test.login(:'ad', 'aal2');
@@ -24,7 +24,7 @@ select test.eq(public.fn_aprobar_recarga(:'rec1')::text, :'mov1', 'aprobar dos v
 select test.root();
 select test.eq(test.saldo(:'p1'), '100000/0', 'segunda aprobación no duplica el saldo');
 select test.login(:'p1');
-select public.fn_solicitar_recarga(50000, 'billetera móvil', :'p1' || '/pago2.jpg') as rec2 \gset
+select public.fn_solicitar_recarga(50000, 'Billetera móvil', :'p1' || '/recarga-223e4567-e89b-42d3-a456-426614174000.jpg', null, 'REF-0002') as rec2 \gset
 select test.login(:'ad', 'aal2');
 select test.throws(format('select public.fn_rechazar_recarga(%L, '''')', :'rec2'), 'MOTIVO_REQUERIDO', 'rechazo exige motivo');
 select public.fn_rechazar_recarga(:'rec2', 'Comprobante ilegible');

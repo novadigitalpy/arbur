@@ -554,6 +554,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profesional_plan_publico": {
+                  Row: {
+                    "etiqueta": string,"hasta": string,"profesional_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "etiqueta": string,"hasta": string,"profesional_id": string
+                  }
+                  Update: {
+                    "etiqueta"?: string,"hasta"?: string,"profesional_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profesional_plan_publico_profesional_id_fkey"
+      columns: ["profesional_id"]
+isOneToOne: true
+      referencedRelation: "profesionales"
+      referencedColumns: ["perfil_id"]
+    }
+                  ]
                 },"profesional_servicios": {
                   Row: {
                     "activo": boolean,"creado_en": string,"descripcion": string | null,"id": string,"precio_desde_gs": number | null,"profesional_id": string,"servicio_id": string,"titulo": string,"unidad": string | null
@@ -712,14 +732,14 @@ isOneToOne: false
                   ]
                 },"suscripciones": {
                   Row: {
-                    "desde": string,"estado": Database["public"]['Enums']["estado_suscripcion"],"hasta": string,"id": string,"movimiento_id": string | null,"plan_id": string,"profesional_id": string
+                    "desde": string,"estado": Database["public"]['Enums']["estado_suscripcion"],"hasta": string,"id": string,"movimiento_id": string | null,"plan_id": string,"profesional_id": string,"aviso_vencimiento_en": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "desde": string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"hasta": string,"id"?: string,"movimiento_id"?: string | null,"plan_id": string,"profesional_id": string
+                    "desde": string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"hasta": string,"id"?: string,"movimiento_id"?: string | null,"plan_id": string,"profesional_id": string,"aviso_vencimiento_en"?: string | null
                   }
                   Update: {
-                    "desde"?: string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"hasta"?: string,"id"?: string,"movimiento_id"?: string | null,"plan_id"?: string,"profesional_id"?: string
+                    "desde"?: string,"estado"?: Database["public"]['Enums']["estado_suscripcion"],"hasta"?: string,"id"?: string,"movimiento_id"?: string | null,"plan_id"?: string,"profesional_id"?: string,"aviso_vencimiento_en"?: string | null
                   }
                   Relationships: [
                     {
@@ -868,6 +888,20 @@ isOneToOne: false
 "fn_moderar_mensaje":
 { Args: { "p_mensaje_id": string,"p_motivo"?: string,"p_ocultar": boolean }; Returns: undefined
                            },
+"fn_guardar_plan":
+{ Args: { "p_activo": boolean,"p_beneficios": Json,"p_duracion_dias": number,"p_id": string,"p_nombre": string,"p_precio_gs": number,"p_slug": string }; Returns: string
+                           },
+"fn_guardar_comision":
+{ Args: { "p_categoria": string,"p_max_gs": number,"p_min_gs": number,"p_porcentaje": number }; Returns: string
+                           },
+"fn_verificar_ledger":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "nombre": string,"profesional_id": string,"retenido_calculado": number,"retenido_gs": number,"saldo_calculado": number,"saldo_gs": number
+            }[]
+                           },
+"fn_resumen_financiero":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "fn_cancelar_pedido":
 { Args: { "p_motivo"?: string,"p_pedido_id": string }; Returns: undefined
                            },
@@ -906,7 +940,7 @@ isOneToOne: false
 { Args: { "p_cotizacion_id": string }; Returns: undefined
                            },
 "fn_solicitar_recarga":
-{ Args: { "p_comprobante_path": string,"p_idem"?: string,"p_metodo": string,"p_monto_gs": number }; Returns: string
+{ Args: { "p_comprobante_path": string,"p_idem"?: string,"p_metodo": string,"p_monto_gs": number,"p_referencia"?: string }; Returns: string
                            }
           }
           Enums: {

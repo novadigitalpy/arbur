@@ -107,3 +107,12 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Variables de entorno (hosting):** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `DESPACHADOR_SECRETO` (generalas con `node scripts/generar-claves-push.mjs`), y para el correo `RESEND_API_KEY` + `EMAIL_REMITENTE` (requiere dominio con SPF/DKIM). Sin proveedor de correo el envío queda como `sin_proveedor` y no se reintenta.
 - **Control del administrador:** `/admin/notificaciones` (estado de la cola, textos y canales de cada aviso, avisos generales por audiencia/ciudad, clave del despachador), `/admin/mensajes` (buscar y ocultar mensajes, con auditoría) y `/admin/configuracion` (todos los parámetros del sistema, con validación y auditoría).
 - **Pruebas:** `supabase/tests/09_chat_notificaciones.sql`, `npm test` y `scripts/e2e-chat-dev.mjs` (Auth, Storage y Realtime reales; requiere el servidor con las variables del despachador).
+
+## M6 · Billetera, comisiones y planes
+
+- **Profesional:** `/pro/billetera` (saldo, retenido, recargas y movimientos en lenguaje claro, alerta de saldo bajo), `/pro/billetera/recargar` (monto, cuenta de Arburt, número de operación y comprobante privado) y `/pro/planes` (compra con saldo en dos pasos; vigencia y recordatorio 3 días antes de vencer).
+- **Anti-fraude de recargas:** método habilitado por el admin, número de operación obligatorio y único (no se reutiliza, salvo si la recarga fue rechazada), máximo de recargas pendientes, monto máximo, ruta de comprobante generada por la app y comprobantes presentados que no se pueden borrar.
+- **Administrador:** `/admin/recargas` (cola con comprobante firmado y auditado, aprobar/rechazar), `/admin/billeteras` (ajuste manual con motivo y reembolso de comisión), `/admin/finanzas` (resumen, control de integridad del libro y CSV para el contador), `/admin/planes`, `/admin/comisiones` (versionadas, con historial) y `/admin/cuentas` (datos de cobro y montos de recarga).
+- **Efecto de los planes:** el plan con `destacado` sube al profesional en las búsquedas y muestra su etiqueta en el perfil público (`profesional_plan_publico`); `prioridad_avisos` le da los avisos de pedidos nuevos primero. Las compras no se renuevan solas.
+- **Datos de cobro:** los textos de ejemplo `(COMPLETAR…)` se reemplazan desde `/admin/cuentas` antes de abrir la plataforma.
+- **Pruebas:** `supabase/tests/10_billetera.sql`, `npm test` y `scripts/e2e-billetera-dev.mjs` (deja a Paulo sin saldo para el E2E de pedidos).

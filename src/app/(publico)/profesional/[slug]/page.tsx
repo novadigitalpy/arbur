@@ -51,6 +51,7 @@ export default async function PerfilPage({ params }: Props) {
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
               <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-emerald-800">✔ Identidad verificada</span>
               {p.antecedentes ? <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-emerald-800">✔ Antecedentes verificados</span> : null}
+              {p.plan ? <span data-testid="etiqueta-plan" className="rounded-full bg-white px-2.5 py-0.5 font-bold text-amber-800">★ {p.plan}</span> : null}
               {p.fundador ? <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-violet-800">⭐ Profesional fundador</span> : null}
               {principal ? <span>{principal.nombre}</span> : null}
               {p.anios ? <span>· {p.anios} año{p.anios === 1 ? "" : "s"} de experiencia</span> : null}
