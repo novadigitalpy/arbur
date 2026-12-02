@@ -20,17 +20,18 @@ Nunca: `service_role` en el front ni en `NEXT_PUBLIC_*`. La app no la usa.
 La guarda `scripts/verificar-entorno.mjs` impide correr dev/build/start locales contra producción.
 
 ## 2. Ensayo general (obligatorio)
+> Guía completa, paso a paso y con comandos: **`docs/ENSAYO.md`**. Resumen:
 1. Respaldo completo de producción (ver `RESPALDOS.md`) y comprobar que se puede abrir.
 2. Crear un proyecto Supabase **temporal** y restaurar ahí la copia.
 3. Aplicar en orden `supabase/migrations/*.sql` (M1 → M9) al temporal. Anotar tiempos y cualquier error.
-4. Correr contra el temporal: `scripts/regresion-dev.sh` (apuntando `.env.local` al temporal), `scripts/carga/carga.mjs` y la revisión de advisors.
+4. Correr `scripts/ensayo/ensayar.sh "$TEMP_URL"` (migraciones + datos x2 + 22 controles), `scripts/ensayo/humo.mjs`, `scripts/carga/carga.mjs` y la revisión de advisors.
 5. Verificar datos migrados: conteos por tabla antes y después, `select * from fn_verificar_ledger()` vacío, un login real de cada rol.
 6. Si algo falla: corregir la migración, **repetir desde el paso 2**. Recién con el ensayo limpio se agenda producción.
 
 ## 3. Ventana de producción
 1. Avisar la ventana (30–60 min). Poner la app en mantenimiento (variable `MANTENIMIENTO=1` o pausar el dominio).
 2. Respaldo final inmediato. Anotar la hora.
-3. Aplicar las migraciones en orden (Supabase → SQL editor o `supabase db push` desde una máquina autorizada).
+3. Aplicar con el mismo script del ensayo: `I_HAVE_BACKUP=si REGISTRAR=1 scripts/ensayo/ensayar.sh --produccion "$PROD_URL"` (pide escribir SUBIR; se niega sin respaldo ni con otra conexión).
 4. Crear/confirmar el administrador y activar su MFA (`/seguridad`) + generar códigos de respaldo (`/admin/seguridad`).
 5. Cargar datos reales: cuentas de cobro, categorías/ciudades finales (`/admin/catalogo`), parámetros (`/admin/configuracion`).
 6. Verificar: `/api/salud`, un pedido de punta a punta con cuentas propias, advisors de seguridad.

@@ -150,3 +150,6 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Regresión:** `scripts/regresion-dev.sh` corre todo (SQL, tipos, lint, pruebas, build y los E2E). `e2e-onboarding-dev` se corre aparte (requiere reiniciar a pro3 a "pendiente").
 - **Pruebas:** `supabase/tests/13_operacion.sql` y `scripts/e2e-operacion-dev.mjs`.
 
+### Ensayo general (preparado)
+`docs/ENSAYO.md` guía, paso a paso, el respaldo de producción, el proyecto temporal y la restauración. Herramientas: `scripts/ensayo/ensayar.sh` (`--local` para la réplica local; con una cadena de conexión para el temporal; `--produccion` solo en la ventana, con `I_HAVE_BACKUP=si` y confirmación escrita), `preflight-produccion.sql` (solo lectura), `verificar-post.sql` (22 controles) y `humo.mjs` (lecturas públicas y permisos). La corrida local sobre la réplica del esquema anterior da: 22 migraciones + datos (2 veces) + 22 controles → OK.
+
