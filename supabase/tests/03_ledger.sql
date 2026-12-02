@@ -83,7 +83,7 @@ values (:'ped1', :'c1', :'p1', 5, 'Excelente trabajo');
 select test.throws(format('insert into public.resenas (pedido_id, cliente_id, profesional_id, calificacion) values (%L, %L, %L, 1)', :'ped1', :'c1', :'p1'), 'duplicate key', 'una sola reseña por pedido');
 select test.throws(format('update public.resenas set calificacion = 1 where pedido_id = %L', :'ped1'), 'permission denied', 'el cliente no edita su reseña');
 select test.login(:'p1');
-update public.resenas set respuesta_pro = 'Gracias, un placer' where pedido_id = :'ped1';
+select public.fn_responder_resena((select id from public.resenas where pedido_id = :'ped1'), 'Gracias, un placer');
 select test.throws(format('update public.resenas set calificacion = 5, comentario = ''falso'' where pedido_id = %L', :'ped1'), 'permission denied', 'el profesional no edita la calificación');
 select test.eq((select respuesta_pro from public.resenas where pedido_id = :'ped1'), 'Gracias, un placer', 'el profesional responde');
 
