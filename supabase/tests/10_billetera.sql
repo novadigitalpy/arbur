@@ -25,6 +25,14 @@ select test.throws(format('select public.fn_solicitar_recarga(100000, %L, %L, nu
 select public.fn_solicitar_recarga(100000, 'Billetera móvil', :'p2' || :'f2', null, 'REF-1001') as r2 \gset
 select test.ok(true, 'la misma referencia en OTRO método sí se admite');
 
+-- Un método pausado desde el panel no admite recargas nuevas (sin borrarlo)
+select test.root();
+update public.configuracion set valor = (select jsonb_agg(case when m ->> 'metodo' = 'Billetera móvil' then m || '{"activo":false}'::jsonb else m end) from jsonb_array_elements(valor) m) where clave = 'recarga_cuentas';
+select test.login(:'p2');
+select test.throws(format('select public.fn_solicitar_recarga(100000, %L, %L, null, %L)', 'Billetera móvil', :'p2' || '/recarga-ffffffff-ffff-4fff-8fff-ffffffffffff.jpg', 'REF-9999'), 'METODO_REQUERIDO', 'un método pausado por el administrador no admite recargas');
+select test.root();
+update public.configuracion set valor = (select jsonb_agg(m || '{"activo":true}'::jsonb) from jsonb_array_elements(valor) m) where clave = 'recarga_cuentas';
+
 -- Máximo de recargas pendientes
 select test.login(:'p1');
 select public.fn_solicitar_recarga(60000, 'Transferencia bancaria', :'p1' || :'f3', null, 'REF-1002');
@@ -156,4 +164,13 @@ select test.login(:'p1');
 select test.eq((select count(*)::text from public.fn_verificar_ledger()), '0', 'un profesional no obtiene el informe de integridad');
 select test.throws($$select public.fn_resumen_financiero()$$, 'NO_AUTORIZADO', 'ni el resumen financiero');
 select test.throws($$update public.movimientos set monto_gs = 1$$, 'permission denied', 'los movimientos siguen siendo inmutables');
+
+-- ===== Facturación: pendiente, pero preparada =====
+select test.login(:'ad', 'aal2');
+select test.eq((select valor ->> 'estado' from public.configuracion where clave = 'datos_fiscales'), 'pendiente', 'los datos fiscales (RUC) nacen como pendientes');
+select test.eq((select valor::text from public.configuracion where clave = 'facturacion_habilitada'), 'false', 'la facturación está deshabilitada hasta tener RUC');
+select public.fn_guardar_configuracion('datos_fiscales', '{"razon_social":"Arburt S.A.","ruc":"80012345-6","estado":"completo"}'::jsonb);
+select test.eq((select valor ->> 'ruc' from public.configuracion where clave = 'datos_fiscales'), '80012345-6', 'el admin carga el RUC cuando lo tenga');
+select test.login(:'p1');
+select test.throws($$select public.fn_guardar_configuracion('datos_fiscales', '{}'::jsonb)$$, 'NO_AUTORIZADO', 'un profesional no toca los datos fiscales');
 rollback;

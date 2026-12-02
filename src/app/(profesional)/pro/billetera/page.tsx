@@ -48,6 +48,8 @@ export default async function Billetera({ searchParams }: { searchParams: Promis
           </div>
         </Tarjeta>
 
+        <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600" data-testid="facturas-proximamente">🧾 <b className="text-slate-900">Facturas de tus comisiones: próximamente.</b> Cuando estén disponibles las vas a descargar desde acá.</p>
+
         {recargas?.length ? (
           <Tarjeta titulo="Tus recargas">
             <ul className="divide-y divide-slate-100">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { celdaCsv, describirMovimiento } from "./billetera";
-import { ajusteSchema, comisionSchema, cuentasSchema, planSchema, recargaSchema } from "./validacion/billetera";
+import { ajusteSchema, comisionSchema, cuentasSchema, datosFiscalesSchema, planSchema, recargaSchema } from "./validacion/billetera";
 
 const U = "11111111-1111-4111-8111-111111111111";
 
@@ -57,5 +57,18 @@ describe("planSchema / comisionSchema / cuentasSchema", () => {
     expect(cuentasSchema.safeParse([{ metodo: "Transferencia", titular: "Arburt S.A.", cuenta: "Banco 123", detalle: "" }]).success).toBe(true);
     expect(cuentasSchema.safeParse([]).success).toBe(false);
     expect(cuentasSchema.safeParse([{ metodo: "", titular: "x", cuenta: "y", detalle: "" }]).success).toBe(false);
+  });
+  it("un método se puede pausar, pero tiene que quedar al menos uno habilitado", () => {
+    const a = { metodo: "Cuenta bancaria", titular: "Arburt", cuenta: "Banco 1", detalle: "", activo: true };
+    const b = { metodo: "Billetera de Arburt", titular: "Arburt", cuenta: "0981 000 000", detalle: "", activo: false };
+    expect(cuentasSchema.safeParse([a, b]).success).toBe(true);
+    expect(cuentasSchema.parse([{ ...a, activo: undefined }])[0]!.activo).toBe(true);
+    expect(cuentasSchema.safeParse([{ ...a, activo: false }, b]).success).toBe(false);
+  });
+  it("valida el RUC paraguayo (o lo deja pendiente si está vacío)", () => {
+    expect(datosFiscalesSchema.safeParse({ razon_social: "Arburt S.A.", ruc: "80012345-6" }).success).toBe(true);
+    expect(datosFiscalesSchema.safeParse({ razon_social: "", ruc: "" }).success).toBe(true);
+    expect(datosFiscalesSchema.safeParse({ razon_social: "x", ruc: "12345" }).success).toBe(false);
+    expect(datosFiscalesSchema.safeParse({ razon_social: "x", ruc: "80012345-66" }).success).toBe(false);
   });
 });

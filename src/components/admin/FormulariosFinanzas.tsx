@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { Aviso, Boton, Campo } from "@/components/ui/campos";
-import { aprobarRecarga, ajustarSaldo, guardarComisionAdmin, guardarCuentas, guardarPlanAdmin, rechazarRecarga, reembolsarComision, type EstadoFin } from "@/app/(admin)/admin/finanzas-acciones";
+import { aprobarRecarga, ajustarSaldo, guardarComisionAdmin, guardarCuentas, guardarDatosFiscales, guardarPlanAdmin, rechazarRecarga, reembolsarComision, type EstadoFin } from "@/app/(admin)/admin/finanzas-acciones";
 import { formatoGs } from "@/lib/dinero";
 
 /** Valores controlados: React 19 reinicia el formulario tras cada acción y se perdía lo escrito si había un error. */
@@ -119,12 +119,12 @@ export function FormularioComision({ categorias }: { categorias: { slug: string;
   );
 }
 
-type Cuenta = { metodo: string; titular: string; cuenta: string; detalle: string };
+type Cuenta = { metodo: string; titular: string; cuenta: string; detalle: string; activo?: boolean };
 export function FormularioCuentas({ cuentas, minima, maxima, sugeridos, horas }: { cuentas: Cuenta[]; minima: number; maxima: number; sugeridos: number[]; horas: number }) {
   const [e, accion, pend] = useActionState<EstadoFin, FormData>(guardarCuentas, undefined);
-  const [filas, setFilas] = useState<Cuenta[]>(cuentas.length ? cuentas : [{ metodo: "", titular: "", cuenta: "", detalle: "" }]);
+  const [filas, setFilas] = useState<Cuenta[]>(cuentas.length ? cuentas.map((c) => ({ ...c, activo: c.activo !== false })) : [{ metodo: "", titular: "", cuenta: "", detalle: "", activo: true }]);
   const { v: n, poner: ponerN } = useCampos({ minima: String(minima), maxima: String(maxima), sugeridos: sugeridos.join(", "), horas: String(horas) });
-  const cambiar = (i: number, k: keyof Cuenta, v: string) => setFilas((f) => f.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+  const cambiar = (i: number, k: "metodo" | "titular" | "cuenta" | "detalle", v: string) => setFilas((f) => f.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   return (
     <form action={accion} className="space-y-4">
       {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
@@ -132,6 +132,10 @@ export function FormularioCuentas({ cuentas, minima, maxima, sugeridos, horas }:
       {filas.map((f, i) => (
         <fieldset key={i} className="space-y-2 rounded-xl border border-slate-200 p-3">
           <legend className="px-1 text-sm font-semibold text-slate-800">Método {i + 1}</legend>
+          <label className="flex min-h-11 items-center gap-3 rounded-lg bg-slate-50 px-3 text-sm font-medium text-slate-800">
+            <input type="checkbox" name="activo" value={i} checked={f.activo !== false} onChange={(ev) => setFilas((x) => x.map((y, j) => (j === i ? { ...y, activo: ev.target.checked } : y)))} className="h-5 w-5 accent-[#6D28D9]" />
+            Habilitado para recargar <span className="font-normal text-slate-500">(si lo pausás, los profesionales no lo ven)</span>
+          </label>
           <Campo etiqueta="Nombre del método" name="metodo" value={f.metodo} onChange={(ev) => cambiar(i, "metodo", ev.target.value)} maxLength={60} />
           <Campo etiqueta="Titular" name="titular" value={f.titular} onChange={(ev) => cambiar(i, "titular", ev.target.value)} maxLength={120} />
           <Campo etiqueta="Número de cuenta o alias" name="cuenta" value={f.cuenta} onChange={(ev) => cambiar(i, "cuenta", ev.target.value)} maxLength={160} />
@@ -139,7 +143,7 @@ export function FormularioCuentas({ cuentas, minima, maxima, sugeridos, horas }:
           {filas.length > 1 ? <button type="button" onClick={() => setFilas((x) => x.filter((_, j) => j !== i))} className="h-10 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-700 hover:bg-red-50">Quitar este método</button> : null}
         </fieldset>
       ))}
-      {filas.length < 8 ? <button type="button" onClick={() => setFilas((f) => [...f, { metodo: "", titular: "", cuenta: "", detalle: "" }])} className="h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">+ Agregar un método</button> : null}
+      {filas.length < 8 ? <button type="button" onClick={() => setFilas((f) => [...f, { metodo: "", titular: "", cuenta: "", detalle: "", activo: true }])} className="h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">+ Agregar un método</button> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Recarga mínima (Gs.)" name="minima" inputMode="numeric" value={n.minima} onChange={ponerN("minima")} />
         <Campo etiqueta="Recarga máxima (Gs.)" name="maxima" inputMode="numeric" value={n.maxima} onChange={ponerN("maxima")} />
@@ -148,6 +152,23 @@ export function FormularioCuentas({ cuentas, minima, maxima, sugeridos, horas }:
       </div>
       <p className="text-xs text-slate-500">Mínimo actual {formatoGs(minima)}. Los profesionales ven estos datos en la pantalla de recarga.</p>
       <Boton type="submit" disabled={pend}>{pend ? "Guardando…" : "Guardar datos de cobro"}</Boton>
+    </form>
+  );
+}
+
+export function FormularioFiscal({ razonSocial, ruc, estado }: { razonSocial: string; ruc: string; estado: string }) {
+  const [e, accion, pend] = useActionState<EstadoFin, FormData>(guardarDatosFiscales, undefined);
+  const { v, poner } = useCampos({ razon_social: razonSocial, ruc });
+  return (
+    <form action={accion} className="space-y-3">
+      <p className={`rounded-xl px-4 py-3 text-sm ${estado === "completo" ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`} data-testid="estado-fiscal">
+        {estado === "completo" ? "Datos fiscales cargados. Las facturas se activan cuando tu contador defina el tratamiento de la comisión." : "Pendiente: todavía no tenés RUC cargado, así que no se emiten facturas. Cuando lo tengas, completalo acá."}
+      </p>
+      {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
+      {e?.exito ? <Aviso tipo="exito">{e.exito}</Aviso> : null}
+      <Campo etiqueta="Razón social" name="razon_social" value={v.razon_social} onChange={poner("razon_social")} maxLength={120} errores={e?.campos?.razon_social} />
+      <Campo etiqueta="RUC (ej.: 80012345-6)" name="ruc" value={v.ruc} onChange={poner("ruc")} maxLength={12} errores={e?.campos?.ruc} />
+      <Boton type="submit" disabled={pend}>{pend ? "Guardando…" : "Guardar datos fiscales"}</Boton>
     </form>
   );
 }

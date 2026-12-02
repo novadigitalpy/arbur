@@ -48,4 +48,11 @@ export const cuentasSchema = z.array(z.object({
   titular: z.string().trim().min(2, "Falta el titular.").max(120),
   cuenta: z.string().trim().min(2, "Falta el número de cuenta o alias.").max(160),
   detalle: z.string().trim().max(300).default(""),
-})).min(1, "Dejá al menos un método habilitado.").max(8);
+  activo: z.boolean().default(true),
+})).min(1, "Cargá al menos un método.").max(8).refine((a) => a.some((m) => m.activo), "Dejá al menos un método habilitado: si no, nadie puede recargar.");
+
+/** RUC paraguayo: número + guion + dígito verificador (ej.: 80012345-6). Vacío = todavía pendiente. */
+export const datosFiscalesSchema = z.object({
+  razon_social: z.string().trim().max(120, "Es demasiado largo."),
+  ruc: z.string().trim().refine((v) => v === "" || /^\d{5,9}-\d$/.test(v), "El RUC tiene el formato 80012345-6 (número, guion y dígito verificador)."),
+});

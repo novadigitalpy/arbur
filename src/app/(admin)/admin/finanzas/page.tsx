@@ -43,6 +43,10 @@ export default async function AdminFinanzas() {
             <Dato etiqueta="Reembolsos" valor={formatoGs(n("reembolsos_mes_gs"))} />
           </div>
         </Tarjeta>
+        <Tarjeta titulo="Facturación de comisiones (próximamente)">
+          <p className="text-sm text-slate-600">Para emitir facturas hace falta: (1) cargar el RUC y la razón social, (2) que tu contador defina cómo se factura la comisión y la facturación electrónica que corresponda, y (3) activar la función. Hasta entonces los movimientos se pueden exportar a CSV.</p>
+          <Link href="/admin/cuentas#fiscal" className="mt-2 inline-block text-sm font-semibold text-marca underline">Cargar datos fiscales</Link>
+        </Tarjeta>
         <Tarjeta titulo="Exportar movimientos (para tu contador)">
           <form action="/admin/exportar/movimientos" method="get" className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <label className="text-sm font-medium text-slate-700">Desde<input type="date" name="desde" defaultValue={inicioMes} className="mt-1 block h-12 w-full rounded-xl border border-slate-300 px-3 text-base" /></label>

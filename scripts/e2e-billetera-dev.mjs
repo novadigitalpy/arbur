@@ -231,7 +231,30 @@ await PA.locator("input[name=titular]").first().fill(`Arburt de prueba ${ts}`);
 await PA.click("button:has-text('Guardar datos de cobro')"); await esperaTxt(PA, /Datos de cobro guardados/);
 await PP.goto(`${BASE}/pro/billetera/recargar`);
 chk(new RegExp(`Arburt de prueba ${ts}`).test(await PP.locator("[data-testid=datos-cuenta]").innerText()), "admin: cambia los datos de cobro y el profesional los ve enseguida");
+// Pausar un método: deja de ofrecerse a los profesionales (sin borrarlo)
+await PA.goto(`${BASE}/admin/cuentas`);
+const habilitados = await PA.locator("input[name=activo]").count();
+await PA.locator("input[name=activo]").nth(habilitados - 1).uncheck();
+await PA.click("button:has-text('Guardar datos de cobro')"); await esperaTxt(PA, /Datos de cobro guardados/);
+await PP.goto(`${BASE}/pro/billetera/recargar`);
+chk((await PP.locator("select[name=metodo] option").count()) === habilitados - 1, "admin: pausa un método y el profesional deja de verlo");
+await PA.goto(`${BASE}/admin/cuentas`);
+await PA.locator("input[name=activo]").nth(habilitados - 1).check();
+await PA.click("button:has-text('Guardar datos de cobro')"); await esperaTxt(PA, /Datos de cobro guardados/);
+await PP.goto(`${BASE}/pro/billetera/recargar`);
+chk((await PP.locator("select[name=metodo] option").count()) === habilitados, "admin: vuelve a habilitarlo y reaparece");
 await adm.rpc("fn_guardar_configuracion", { p_clave: "recarga_cuentas", p_valor: cfgPrevia.valor });     // restaura los datos originales
+
+// Datos fiscales (RUC): pendiente, pero editables
+await PA.goto(`${BASE}/admin/cuentas`);
+chk(/Pendiente/.test(await PA.locator("[data-testid=estado-fiscal]").innerText()), "fiscal: los datos fiscales figuran como pendientes");
+await PA.fill("input[name=ruc]", "123"); await PA.click("button:has-text('Guardar datos fiscales')"); await esperaTxt(PA, /formato 80012345-6/);
+chk(true, "fiscal: un RUC con formato inválido es rechazado");
+await PA.fill("input[name=razon_social]", "Arburt de prueba"); await PA.fill("input[name=ruc]", "80012345-6"); await PA.click("button:has-text('Guardar datos fiscales')"); await esperaTxt(PA, /Datos fiscales guardados/);
+await PA.reload(); chk(/cargados/.test(await PA.locator("[data-testid=estado-fiscal]").innerText()), "fiscal: queda guardado como completo");
+await adm.rpc("fn_guardar_configuracion", { p_clave: "datos_fiscales", p_valor: { razon_social: "", ruc: "", estado: "pendiente" } });   // vuelve a pendiente
+await PP.goto(`${BASE}/pro/billetera`);
+chk(await PP.locator("[data-testid=facturas-proximamente]").count() > 0, "fiscal: el profesional ve 'Facturas: próximamente'");
 
 // Deja a Paulo sin saldo (el E2E de pedidos lo usa como "profesional sin saldo").
 const resto = (await saldo()).saldo_gs;

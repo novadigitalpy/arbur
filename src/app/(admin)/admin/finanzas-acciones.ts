@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { exigirAdmin } from "@/lib/permisos";
 import { mensajeDeError } from "@/lib/errores";
 import { erroresDeCampos, uuid } from "@/lib/validacion/comunes";
-import { ajusteSchema, comisionSchema, cuentasSchema, planSchema } from "@/lib/validacion/billetera";
+import { ajusteSchema, comisionSchema, cuentasSchema, datosFiscalesSchema, planSchema } from "@/lib/validacion/billetera";
 
 export type EstadoFin = { error?: string; exito?: string; campos?: Record<string, string[] | undefined> } | undefined;
 
@@ -99,7 +99,8 @@ export async function guardarComisionAdmin(_: EstadoFin, fd: FormData): Promise<
 
 export async function guardarCuentas(_: EstadoFin, fd: FormData): Promise<EstadoFin> {
   const metodos = fd.getAll("metodo").map(String), titulares = fd.getAll("titular").map(String), cuentas = fd.getAll("cuenta").map(String), detalles = fd.getAll("detalle").map(String);
-  const filas = metodos.map((m, i) => ({ metodo: m, titular: titulares[i] ?? "", cuenta: cuentas[i] ?? "", detalle: detalles[i] ?? "" })).filter((f) => f.metodo.trim() || f.titular.trim() || f.cuenta.trim());
+  const activos = new Set(fd.getAll("activo").map(String));
+  const filas = metodos.map((m, i) => ({ metodo: m, titular: titulares[i] ?? "", cuenta: cuentas[i] ?? "", detalle: detalles[i] ?? "", activo: activos.has(String(i)) })).filter((f) => f.metodo.trim() || f.titular.trim() || f.cuenta.trim());
   const parsed = cuentasSchema.safeParse(filas);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisá los datos." };
   const nums = {
@@ -119,4 +120,18 @@ export async function guardarCuentas(_: EstadoFin, fd: FormData): Promise<Estado
   }
   revalidatePath("/admin/cuentas"); revalidatePath("/pro/billetera/recargar");
   return { exito: "Datos de cobro guardados." };
+}
+
+/** RUC y razón social para la facturación de comisiones. Mientras estén vacíos queda como "pendiente". */
+export async function guardarDatosFiscales(_: EstadoFin, fd: FormData): Promise<EstadoFin> {
+  const parsed = datosFiscalesSchema.safeParse({ razon_social: fd.get("razon_social") ?? "", ruc: fd.get("ruc") ?? "" });
+  if (!parsed.success) return { campos: erroresDeCampos(parsed.error) };
+  const supabase = await createClient();
+  await exigirAdmin(supabase, "/admin/cuentas");
+  const d = parsed.data;
+  const estado = d.razon_social && d.ruc ? "completo" : "pendiente";
+  const { error } = await supabase.rpc("fn_guardar_configuracion", { p_clave: "datos_fiscales", p_valor: { razon_social: d.razon_social, ruc: d.ruc, estado } as never });
+  if (error) { console.error("[admin] datos fiscales:", error.message); return { error: mensajeDeError(error) }; }
+  revalidatePath("/admin/cuentas");
+  return { exito: estado === "completo" ? "Datos fiscales guardados. La facturación se activa cuando tu contador lo defina." : "Guardado como pendiente: falta completar el RUC y la razón social." };
 }
