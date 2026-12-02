@@ -8,7 +8,7 @@ export const maxDuration = 60;
  * Despacha los avisos pendientes (push y correo). Lo llama una tarea programada cada minuto.
  * Autenticación: `Authorization: Bearer <DESPACHADOR_SECRETO>`. Sin el secreto correcto no revela nada.
  */
-export async function POST(req: Request) {
+async function manejar(req: Request) {
   const esperado = process.env.DESPACHADOR_SECRETO ?? "";
   const recibido = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const a = Buffer.from(recibido), b = Buffer.from(esperado);
@@ -20,3 +20,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "No se pudo despachar." }, { status: 500 });
   }
 }
+
+// POST para cualquier programador externo; GET porque las tareas programadas de Vercel llaman con GET (CRON_SECRET debe valer lo mismo que DESPACHADOR_SECRETO).
+export { manejar as POST, manejar as GET };

@@ -4,6 +4,7 @@ import { exigirAdmin } from "@/lib/permisos";
 import { fechaHora } from "@/lib/pedidos";
 import { paginaDe, textoAccion } from "@/lib/validacion/admin";
 import { Encabezado } from "@/components/ui/Encabezado";
+import { ArchivarAuditoria } from "@/components/admin/FormulariosOperacion";
 
 export const metadata = { title: "Auditoría · Admin · Arburt" };
 type Q = { accion?: string; entidad?: string; desde?: string; hasta?: string; pagina?: string };
@@ -57,6 +58,7 @@ export default async function AdminAuditoria({ searchParams }: { searchParams: P
             );
           })}
         </ul>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="mb-2 text-sm text-slate-600">La auditoría se conserva 2 años en línea. Después se mueve a un archivo que sigue siendo inmutable y solo lo lee la administración.</p><ArchivarAuditoria /></div>
         <nav className="flex items-center justify-between gap-2" aria-label="Páginas">
           {pagina > 1 ? <Link href={`/admin/auditoria?${params(pagina - 1)}`} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">← Anterior</Link> : <span />}
           <span className="text-sm text-slate-600">Página {pagina} de {paginas}</span>

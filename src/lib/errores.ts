@@ -78,6 +78,8 @@ const MENSAJES: Record<string, string> = {
   SLUG_REPETIDO: "Ya existe algo con ese identificador. Elegí otro.",
   ORDEN_INVALIDO: "El orden debe ser un número entre 0 y 9999.",
   CATALOGO_NO_EXISTE: "No encontramos ese elemento del catálogo.",
+  RETENCION_NO_CUMPLIDA: "Solo se archiva la auditoría con más de 2 años de antigüedad.",
+  SOLICITUD_YA_ABIERTA: "Ya tenés un pedido de baja en revisión.",
   RESULTADO_INVALIDO: "Elegí cómo se resuelve el reclamo.",
 };
 

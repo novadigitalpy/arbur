@@ -41,6 +41,7 @@ export default async function PanelCliente() {
             </Link>
           </Tarjeta>
         ) : null}
+        <p className="pt-2 text-center text-xs text-slate-500"><Link href="/cuenta/privacidad" className="underline" data-testid="ir-privacidad">Mis datos y privacidad</Link></p>
       </main>
     </>
   );

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { exigirSesion } from "@/lib/permisos";
 import { formatoGs } from "@/lib/dinero";
 import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
+import { ChequearAhora } from "@/components/admin/FormulariosOperacion";
 
 export const metadata = { title: "Administración · Arburt" };
 
@@ -30,7 +31,7 @@ export default async function PanelAdmin() {
   if (!ctx.esAdmin) redirect("/cuenta");
   if (ctx.aal !== "aal2") redirect("/seguridad?next=/admin");
 
-  const { data } = await supabase.rpc("fn_dashboard");
+  const [{ data }, { data: salud }] = await Promise.all([supabase.rpc("fn_dashboard"), supabase.rpc("fn_estado_sistema")]);
   const t = data as unknown as Tablero | null;
   const [{ count: docs }] = await Promise.all([supabase.from("verificaciones").select("*", { count: "exact", head: true }).eq("estado", "pendiente")]);
   const conv = (p: Periodo) => (p.creados ? Math.round((p.aceptados / p.creados) * 100) : 0);
@@ -83,6 +84,15 @@ export default async function PanelAdmin() {
           </>
         ) : <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">No pudimos cargar el tablero. Probá de nuevo en unos minutos.</p>}
 
+        <Tarjeta titulo="Salud del sistema">
+          <ul className="space-y-1 text-sm" data-testid="salud-sistema">
+            {(salud ?? []).map((c) => (
+              <li key={c.clave} className="flex items-start gap-2"><span aria-hidden>{c.ok ? "✅" : "🔴"}</span><span className={c.ok ? "text-slate-700" : "font-semibold text-red-700"}>{({ libro: "Libro de movimientos", cola_avisos: "Cola de avisos", recargas: "Recargas a tiempo", reclamos: "Reclamos a tiempo" } as Record<string, string>)[c.clave] ?? c.clave}{c.ok ? "" : ` — ${c.detalle}`}</span></li>
+            ))}
+            {!salud?.length ? <li className="text-slate-600">Todavía no hay chequeos. Se hacen cada 15 minutos; podés correrlo ahora.</li> : null}
+          </ul>
+          <div className="mt-3"><ChequearAhora /></div>
+        </Tarjeta>
         <Tarjeta titulo="Atender">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Link href="/admin/verificaciones" className={enlace}>Verificaciones</Link>
@@ -110,6 +120,7 @@ export default async function PanelAdmin() {
             <Link href="/admin/configuracion" className={enlace}>Parámetros</Link>
             <Link href="/admin/auditoria" data-testid="ir-auditoria" className={enlace}>Auditoría</Link>
             <Link href="/admin/equipo" data-testid="ir-equipo" className={enlace}>Equipo</Link>
+            <Link href="/admin/privacidad" data-testid="ir-privacidad" className={enlace}>Privacidad</Link>
             <Link href="/admin/seguridad" data-testid="ir-seguridad" className={enlace}>Mi seguridad</Link>
           </div>
         </Tarjeta>

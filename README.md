@@ -139,3 +139,14 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Auditoría:** `/admin/auditoria` con filtros (acción, entidad, fechas), 50 por página y CSV (`/admin/exportar/auditoria`). Es inmutable: no se purga (la retención a 2 años se resuelve en M9 con un procedimiento controlado).
 - **Pruebas:** `supabase/tests/12_panel_admin.sql`, `src/lib/validacion/admin.test.ts` y `scripts/e2e-panel-dev.mjs` (MFA real con TOTP; `E2E_MFA_EMAIL` elige la cuenta de prueba: cada corrida deja 2 intentos fallidos de recuperación en la auditoría y el tope es 5 por hora).
 
+## M9 · Operación y lanzamiento
+
+- **Salud:** `/api/salud` (público, para el monitor de disponibilidad) y tarjeta "Salud del sistema" en `/admin`. `private.ejecutar_chequeos()` corre cada 15 min (pg_cron) y avisa a los administradores —campana y correo— si el libro de movimientos no cuadra, la cola de avisos se atasca, o hay recargas o reclamos pasados de su meta (sin repetir la alerta durante 6 h). Parámetro `alertas_sistema_activas` (en dev está apagado).
+- **Errores:** `src/instrumentation.ts` escribe cada error del servidor como una línea JSON sin datos personales y, si existe `ERROR_WEBHOOK_URL`, avisa a Slack/Discord/n8n (1 por minuto por tipo). Sentry queda para después (3 pasos en `docs/PRODUCCION.md`).
+- **Carga:** `scripts/carga/carga.mjs` (sin dependencias) y `scripts/carga/k6.js`; objetivo 100 usuarios, p95 < 800 ms, 0 errores 5xx. Resultado en el sandbox: p95 606 ms, 0 errores (a repetir en el ensayo con Supabase Pro).
+- **Seguridad:** `npm audit` sin vulnerabilidades; las 41 tablas con RLS; la única tabla que escribe un anónimo es `interesados` (con consentimiento y formatos validados); cabeceras (CSP, HSTS, nosniff, DENY) verificadas por E2E; el despachador rechaza llamadas sin secreto.
+- **Auditoría y datos personales:** `fn_archivar_auditoria` mueve a un archivo inmutable lo que tenga más de 2 años (único camino para borrar de `auditoria`); `/cuenta/privacidad` descarga los propios datos (JSON) y pide la baja; `/admin/privacidad` la atiende con una nota (no borra solo: hay obligaciones contables y legales).
+- **Lanzamiento:** `min_profesionales_oleada` = 5 en las migraciones (en dev se deja en 3 para los datos de prueba), `vercel.json` (cron del despachador cada minuto, región gru1), guías en `docs/`: `PRODUCCION.md`, `RESPALDOS.md`, `INCIDENTES.md`, `LANZAMIENTO.md` (checklist go/no-go y oleadas).
+- **Regresión:** `scripts/regresion-dev.sh` corre todo (SQL, tipos, lint, pruebas, build y los E2E). `e2e-onboarding-dev` se corre aparte (requiere reiniciar a pro3 a "pendiente").
+- **Pruebas:** `supabase/tests/13_operacion.sql` y `scripts/e2e-operacion-dev.mjs`.
+

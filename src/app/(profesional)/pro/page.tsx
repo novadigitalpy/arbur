@@ -112,6 +112,7 @@ export default async function PanelProfesional({ searchParams }: { searchParams:
           </div>
           <p className="mt-3 text-xs text-slate-500">El saldo retenido es la comisión de trabajos aceptados que todavía no terminaron. Se cobra al completarse o se libera si se cancela.</p>
         </Tarjeta>
+        <p className="pt-2 text-center text-xs text-slate-500"><Link href="/cuenta/privacidad" className="underline" data-testid="ir-privacidad">Mis datos y privacidad</Link></p>
       </main>
     </>
   );

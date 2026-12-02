@@ -1,0 +1,56 @@
+# Subida a producción
+
+> Regla de oro: **nada se aplica a producción sin respaldo previo, ensayo general y autorización de Dave.**
+> Producción hoy (`arbur`, ref `kbpfrmggcufdtlionoar`) tiene el **esquema viejo en inglés** (profiles, professional_*, services…). M1–M9 lo reemplazan: es una migración con datos reales.
+
+## 0. Cuentas y datos que hacen falta (los consigue Dave)
+Vercel Pro · Supabase Pro · dominio y marca · Resend (dominio verificado: SPF/DKIM) · monitor de disponibilidad (UptimeRobot/BetterStack, gratis) ·
+datos reales de cobro (`/admin/cuentas`) · RUC y facturación (pendiente) · revisión legal de términos, privacidad y "saldo no reembolsable".
+
+## 1. Variables de entorno (Vercel → Settings → Environment Variables → Production)
+| Variable | Valor |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | del proyecto de producción |
+| `NEXT_PUBLIC_SITE_URL` | `https://TU-DOMINIO` |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `node scripts/generar-claves-push.mjs` |
+| `DESPACHADOR_SECRETO` y `CRON_SECRET` | el **mismo** valor (≥ 32 caracteres) |
+| `RESEND_API_KEY`, `EMAIL_REMITENTE` | de Resend |
+| `ERROR_WEBHOOK_URL` | opcional (Slack/Discord) |
+Nunca: `service_role` en el front ni en `NEXT_PUBLIC_*`. La app no la usa.
+La guarda `scripts/verificar-entorno.mjs` impide correr dev/build/start locales contra producción.
+
+## 2. Ensayo general (obligatorio)
+1. Respaldo completo de producción (ver `RESPALDOS.md`) y comprobar que se puede abrir.
+2. Crear un proyecto Supabase **temporal** y restaurar ahí la copia.
+3. Aplicar en orden `supabase/migrations/*.sql` (M1 → M9) al temporal. Anotar tiempos y cualquier error.
+4. Correr contra el temporal: `scripts/regresion-dev.sh` (apuntando `.env.local` al temporal), `scripts/carga/carga.mjs` y la revisión de advisors.
+5. Verificar datos migrados: conteos por tabla antes y después, `select * from fn_verificar_ledger()` vacío, un login real de cada rol.
+6. Si algo falla: corregir la migración, **repetir desde el paso 2**. Recién con el ensayo limpio se agenda producción.
+
+## 3. Ventana de producción
+1. Avisar la ventana (30–60 min). Poner la app en mantenimiento (variable `MANTENIMIENTO=1` o pausar el dominio).
+2. Respaldo final inmediato. Anotar la hora.
+3. Aplicar las migraciones en orden (Supabase → SQL editor o `supabase db push` desde una máquina autorizada).
+4. Crear/confirmar el administrador y activar su MFA (`/seguridad`) + generar códigos de respaldo (`/admin/seguridad`).
+5. Cargar datos reales: cuentas de cobro, categorías/ciudades finales (`/admin/catalogo`), parámetros (`/admin/configuracion`).
+6. Verificar: `/api/salud`, un pedido de punta a punta con cuentas propias, advisors de seguridad.
+7. Desplegar la app (Vercel), comprobar el cron del despachador (`/admin` → Avisos) y quitar el modo mantenimiento.
+
+## 4. Vuelta atrás
+- **Antes de abrir al público:** restaurar el respaldo final (Supabase → Backups) y repetir.
+- **Después de abrir:** no se restaura sobre datos nuevos. Se corrige hacia adelante con una migración nueva; para dinero se usa solo `fn_ajuste_admin` / `fn_reembolso` (nunca SQL directo al libro).
+- La app es versionada en Vercel: "Promote to Production" sobre el despliegue anterior vuelve el código en segundos.
+
+## 5. Programadores (cron)
+| Qué | Dónde | Frecuencia |
+|---|---|---|
+| Despachar avisos (push/correo) | Vercel Cron → `/api/despachar` (ya en `vercel.json`) | cada minuto |
+| Chequeos de salud y alertas | `pg_cron` (`private.ejecutar_chequeos`, lo crea la migración M9) | cada 15 min |
+| Expirar y auto-confirmar pedidos, avisos de planes, recordatorios de reseña | `pg_cron` (creados por las migraciones) | según cada migración |
+Si `pg_cron` no estuviera habilitado en el proyecto, programar esas funciones desde otro lado (ver el `NOTICE` de cada migración).
+
+## 6. Monitoreo
+- Monitor externo sobre `https://TU-DOMINIO/api/salud` cada 1–5 min (alerta por correo/WhatsApp).
+- Errores del servidor: líneas JSON en los logs de Vercel y, si hay `ERROR_WEBHOOK_URL`, aviso al canal.
+- Salud interna: tarjeta "Salud del sistema" en `/admin` (libro, cola de avisos, recargas y reclamos atrasados) + campana/correo a los administradores.
+- Sentry (opcional, más adelante): `npm i @sentry/nextjs` y llamar `Sentry.captureRequestError` dentro de `src/instrumentation.ts`; sumar `*.sentry.io` a `connect-src` en `next.config.mjs`.

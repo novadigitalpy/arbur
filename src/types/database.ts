@@ -704,6 +704,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"chequeos_sistema": {
+                  Row: {
+                    "id": number,"clave": string,"ok": boolean,"detalle": string | null,"creado_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"clave"?: string,"ok"?: boolean,"detalle"?: string | null,"creado_en"?: string
+                  }
+                  Update: {
+                    "id"?: number,"clave"?: string,"ok"?: boolean,"detalle"?: string | null,"creado_en"?: string
+                  }
+                  Relationships: []
+                },"solicitudes_privacidad": {
+                  Row: {
+                    "id": string,"perfil_id": string,"motivo": string | null,"estado": string,"nota": string | null,"atendida_por": string | null,"atendida_en": string | null,"creado_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"perfil_id"?: string,"motivo"?: string | null,"estado"?: string,"nota"?: string | null,"atendida_por"?: string | null,"atendida_en"?: string | null,"creado_en"?: string
+                  }
+                  Update: {
+                    "id"?: string,"perfil_id"?: string,"motivo"?: string | null,"estado"?: string,"nota"?: string | null,"atendida_por"?: string | null,"atendida_en"?: string | null,"creado_en"?: string
+                  }
+                  Relationships: [{
+      foreignKeyName: "solicitudes_privacidad_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "solicitudes_privacidad_atendida_por_fkey"
+      columns: ["atendida_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }]
+                },"auditoria_archivo": {
+                  Row: {
+                    "id": number,"actor_id": string | null,"accion": string,"entidad": string,"entidad_id": string | null,"antes": Json | null,"despues": Json | null,"ip": string | null,"creado_en": string,"archivado_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"actor_id"?: string | null,"accion"?: string,"entidad"?: string,"entidad_id"?: string | null,"antes"?: Json | null,"despues"?: Json | null,"ip"?: string | null,"creado_en"?: string,"archivado_en"?: string
+                  }
+                  Update: {
+                    "id"?: number,"actor_id"?: string | null,"accion"?: string,"entidad"?: string,"entidad_id"?: string | null,"antes"?: Json | null,"despues"?: Json | null,"ip"?: string | null,"creado_en"?: string,"archivado_en"?: string
+                  }
+                  Relationships: []
                 },"reclamos": {
                   Row: {
                     "creado_en": string,"creado_por": string,"descripcion": string | null,"estado": Database["public"]['Enums']["estado_reclamo"],"id": string,"motivo": string,"pedido_id": string,"resolucion": string | null,"resuelto_en": string | null,"resuelto_por": string | null,"resultado": string | null,"fotos": (string)[],"tomado_por": string | null,"tomado_en": string | null
@@ -1042,6 +1090,26 @@ isOneToOne: false
                            },
 "fn_dashboard":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"fn_estado_sistema":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "clave": string,"ok": boolean,"detalle": string | null,"creado_en": string
+            }[]
+                           },
+"fn_chequear_ahora":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"fn_archivar_auditoria":
+{ Args: { "p_hasta": string }; Returns: number
+                           },
+"fn_exportar_mis_datos":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"fn_solicitar_baja":
+{ Args: { "p_motivo"?: string | null }; Returns: string
+                           },
+"fn_atender_solicitud":
+{ Args: { "p_id": string,"p_nota": string }; Returns: undefined
                            },
 "fn_completar_pedido":
 { Args: { "p_pedido_id": string }; Returns: undefined
