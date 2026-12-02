@@ -128,3 +128,14 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Parámetros** (editables en `/admin/configuracion`): `dias_plazo_resena`, `horas_edicion_resena`, `horas_edicion_respuesta`, `dias_recordatorio_resena`, `max_reclamos_por_mes`, `dias_plazo_reclamo`, `horas_meta_reclamo`.
 - **Producción:** programar `private.recordatorios_resena()` una vez por día si `pg_cron` no está disponible.
 - **Pruebas:** `supabase/tests/11_resenas_reclamos.sql`, `src/lib/validacion/resenas.test.ts` y `scripts/e2e-resenas-dev.mjs` (en dev subir `max_reclamos_por_mes`).
+
+## M8 · Panel de administración completo
+
+- **Verificación en dos pasos (MFA):** `/seguridad` (cualquier cuenta) registra la app autenticadora con QR y pide el código al entrar; un administrador sin segundo paso nunca ve el panel (se lo lleva a `/seguridad`). `/admin/seguridad`: 8 códigos de respaldo de un solo uso (se muestran una vez; se guardan solo sus huellas) y cierre de sesión en otros dispositivos. Si perdés el celular: contraseña + un código de respaldo reinicia la verificación (`fn_recuperar_mfa`, máx. 5 fallos por hora). La sesión del panel se cierra a los 30 min de inactividad (`minutos_inactividad_admin`).
+- **Dashboard (`/admin`):** pendientes por atender, pedidos y GMV y comisiones del mes con variación vs. el mes anterior, embudo (pedidos → cotización aceptada → completado), profesionales activos, clientes, tiempo de respuesta a reclamos, saldos y retenido, ciudades con más pedidos.
+- **Usuarios:** `/admin/usuarios` (buscar por nombre, teléfono o correo; filtros; 25 por página) y ficha con actividad. Bloquear/desbloquear con motivo: la persona pierde el acceso, un profesional aprobado pasa a suspendido, la otra parte de cada trabajo activo recibe un aviso; **nada se cancela solo y la comisión retenida no se mueve**. Al desbloquear, el perfil profesional se reactiva aparte. Nadie actúa sobre su propia cuenta.
+- **Equipo:** `/admin/equipo`; dar o quitar acceso de administración solo a quien ya activó MFA, con motivo y auditado (siempre queda al menos una persona administradora).
+- **Catálogo:** `/admin/catalogo` crea y edita categorías, servicios y ciudades; nada se borra, se pausa (lo ya contratado no se toca).
+- **Auditoría:** `/admin/auditoria` con filtros (acción, entidad, fechas), 50 por página y CSV (`/admin/exportar/auditoria`). Es inmutable: no se purga (la retención a 2 años se resuelve en M9 con un procedimiento controlado).
+- **Pruebas:** `supabase/tests/12_panel_admin.sql`, `src/lib/validacion/admin.test.ts` y `scripts/e2e-panel-dev.mjs` (MFA real con TOTP; `E2E_MFA_EMAIL` elige la cuenta de prueba: cada corrida deja 2 intentos fallidos de recuperación en la auditoría y el tope es 5 por hora).
+

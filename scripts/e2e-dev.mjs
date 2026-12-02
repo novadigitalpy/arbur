@@ -68,9 +68,9 @@ const texto = (page) => page.locator("body").innerText();
 // 3) Admin sin MFA
 {
   const { ctx, page } = await sesion("admin");
-  await entrar(page, "admin@arbur-dev.test", /\/(cliente|pro|admin)$/);
+  await entrar(page, "admin@arbur-dev.test", /\/(cliente|pro|admin|seguridad)$/);
   await page.goto(`${BASE}/admin`);
-  await espera(async () => /verificación en dos pasos/i.test(await texto(page)), "admin SIN MFA: /admin exige la verificación en dos pasos y no muestra datos");
+  await espera(async () => /\/seguridad/.test(page.url()) && /verificación en dos pasos/i.test(await texto(page)), "admin SIN MFA: /admin lo lleva a /seguridad (verificación en dos pasos) y no muestra datos");
   await page.screenshot({ path: `${OUT}/admin-sin-mfa.png` });
   await ctx.close();
 }

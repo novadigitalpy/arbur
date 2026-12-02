@@ -35,7 +35,7 @@ export function ActivarMfa({ destino }: { destino: string }) {
     const supabase = createClient();
     const { error: e } = await supabase.auth.mfa.challengeAndVerify({ factorId: paso.factorId, code: ok.data });
     setCargando(false);
-    if (e) { console.error("[mfa] verify:", e.message); setError("Ese código no coincide. Revisá la hora de tu celular y probá con el código actual."); setCodigo(""); return; }
+    if (e) { console.error("[mfa] verify:", e.message); setError(e.status === 429 ? "Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo." : "Ese código no coincide. Revisá la hora de tu celular y probá con el código actual."); setCodigo(""); return; }
     router.push(destino); router.refresh();
   }
 
@@ -77,7 +77,7 @@ export function VerificarMfa({ factorId, destino }: { factorId: string; destino:
     setError(null); setCargando(true);
     const { error: e } = await createClient().auth.mfa.challengeAndVerify({ factorId, code: ok.data });
     setCargando(false);
-    if (e) { console.error("[mfa] verificar:", e.message); setError("Ese código no coincide. Probá con el código actual de tu app."); setCodigo(""); return; }
+    if (e) { console.error("[mfa] verificar:", e.message); setError(e.status === 429 ? "Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo." : "Ese código no coincide. Probá con el código actual de tu app."); setCodigo(""); return; }
     router.push(destino); router.refresh();
   }
   return (

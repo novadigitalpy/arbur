@@ -7,7 +7,7 @@ import { formatoGs } from "@/lib/dinero";
 import { fechaHora } from "@/lib/pedidos";
 import { textoAccion } from "@/lib/validacion/admin";
 import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
-import { AccionConMotivo } from "@/components/admin/FormulariosPanel";
+import { AccionesUsuario } from "@/components/admin/FormulariosPanel";
 
 export const metadata = { title: "Usuario · Admin · Arburt" };
 
@@ -59,17 +59,7 @@ export default async function FichaUsuario({ params }: { params: Promise<{ id: s
         </Tarjeta>
         {yo ? <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Esta es tu propia cuenta: no podés bloquearte ni cambiar tu acceso. Tus códigos y sesiones están en <Link className="font-semibold text-marca underline" href="/admin/seguridad">Mi seguridad</Link>.</p> : (
           <Tarjeta titulo="Acciones">
-            <div className="space-y-5">
-              {f.es_admin ? <AccionConMotivo id={id} tipo="quitar_admin" etiqueta="Quitar acceso de administración" peligro /> : (
-                <>
-                  {f.estado === "bloqueado" ? <AccionConMotivo id={id} tipo="desbloquear" etiqueta="Desbloquear cuenta" /> : <AccionConMotivo id={id} tipo="bloquear" etiqueta="Bloquear cuenta" peligro />}
-                  {f.estado === "activo" ? (
-                    f.mfa ? <AccionConMotivo id={id} tipo="dar_admin" etiqueta="Dar acceso de administración" />
-                      : <p className="text-sm text-slate-600">Para darle acceso de administración, primero tiene que activar la verificación en dos pasos desde su cuenta (/seguridad).</p>
-                  ) : null}
-                </>
-              )}
-            </div>
+            <AccionesUsuario id={id} estado={f.estado} esAdmin={f.es_admin} mfa={f.mfa} />
             <p className="mt-3 text-xs text-slate-500">Al bloquear, la persona pierde el acceso y la otra parte de cada trabajo activo recibe un aviso. Nada se cancela solo y la comisión retenida no se mueve.</p>
           </Tarjeta>
         )}

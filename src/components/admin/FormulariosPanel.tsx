@@ -8,10 +8,11 @@ import { createClient } from "@/lib/supabase/client";
 
 const entrada = "block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base";
 
-/** Bloquear / desbloquear / dar o quitar admin: siempre con motivo (queda en la auditoría). */
-export function AccionConMotivo({ id, tipo, etiqueta, peligro }: { id: string; tipo: "bloquear" | "desbloquear" | "dar_admin" | "quitar_admin"; etiqueta: string; peligro?: boolean }) {
-  const accion = tipo === "bloquear" ? bloquearCuenta.bind(null, id, true) : tipo === "desbloquear" ? bloquearCuenta.bind(null, id, false)
+/** Un formulario de acción con motivo. El resultado se informa al contenedor, que lo muestra aunque este formulario desaparezca al cambiar el estado. */
+function AccionConMotivo({ id, tipo, etiqueta, peligro, alTerminar }: { id: string; tipo: "bloquear" | "desbloquear" | "dar_admin" | "quitar_admin"; etiqueta: string; peligro?: boolean; alTerminar: (r: EstadoFin) => void }) {
+  const base = tipo === "bloquear" ? bloquearCuenta.bind(null, id, true) : tipo === "desbloquear" ? bloquearCuenta.bind(null, id, false)
     : tipo === "dar_admin" ? darAdmin.bind(null, id, true) : darAdmin.bind(null, id, false);
+  const accion = async (prev: EstadoFin, fd: FormData) => { const r = await base(prev, fd); alTerminar(r); return r; };
   const [e, enviar, pend] = useActionState<EstadoFin, FormData>(accion, undefined);
   const [motivo, setMotivo] = useState("");
   return (
@@ -19,11 +20,29 @@ export function AccionConMotivo({ id, tipo, etiqueta, peligro }: { id: string; t
       <label className="block text-sm font-medium text-slate-700" htmlFor={`motivo-${tipo}`}>{etiqueta}</label>
       <input id={`motivo-${tipo}`} name="motivo" value={motivo} onChange={(ev) => setMotivo(ev.target.value)} maxLength={300} placeholder="Motivo (queda en la auditoría)" data-testid={`motivo-${tipo}`} className={entrada} />
       {e?.campos?.motivo ? <p className="text-sm text-red-600">{e.campos.motivo[0]}</p> : null}
-      {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
-      {e?.exito ? <Aviso tipo="exito">{e.exito}</Aviso> : null}
       <button type="submit" disabled={pend} data-testid={`enviar-${tipo}`}
         className={`h-11 w-full rounded-lg border px-4 text-sm font-semibold disabled:opacity-60 ${peligro ? "border-red-200 text-red-700 hover:bg-red-50" : "border-slate-300 text-slate-800 hover:bg-slate-50"}`}>{pend ? "Guardando…" : etiqueta}</button>
     </form>
+  );
+}
+
+/** Acciones de la ficha de una persona: según su estado se ofrece bloquear/desbloquear y dar/quitar acceso de administración. */
+export function AccionesUsuario({ id, estado, esAdmin, mfa }: { id: string; estado: "activo" | "bloqueado"; esAdmin: boolean; mfa: boolean }) {
+  const [res, setRes] = useState<EstadoFin>(undefined);
+  return (
+    <div className="space-y-5">
+      {res?.error ? <Aviso tipo="error">{res.error}</Aviso> : null}
+      {res?.exito ? <div data-testid="resultado-accion"><Aviso tipo="exito">{res.exito}</Aviso></div> : null}
+      {esAdmin ? <AccionConMotivo id={id} tipo="quitar_admin" etiqueta="Quitar acceso de administración" peligro alTerminar={setRes} /> : (
+        <>
+          {estado === "bloqueado" ? <AccionConMotivo id={id} tipo="desbloquear" etiqueta="Desbloquear cuenta" alTerminar={setRes} /> : <AccionConMotivo id={id} tipo="bloquear" etiqueta="Bloquear cuenta" peligro alTerminar={setRes} />}
+          {estado === "activo" ? (
+            mfa ? <AccionConMotivo id={id} tipo="dar_admin" etiqueta="Dar acceso de administración" alTerminar={setRes} />
+              : <p className="text-sm text-slate-600">Para darle acceso de administración, primero tiene que activar la verificación en dos pasos desde su cuenta (/seguridad).</p>
+          ) : null}
+        </>
+      )}
+    </div>
   );
 }
 
