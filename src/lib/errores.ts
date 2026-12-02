@@ -31,6 +31,10 @@ const MENSAJES: Record<string, string> = {
   DEMASIADOS_ARCHIVOS: "Llegaste al máximo de archivos permitidos.",
   RUTA_INVALIDA: "Archivo no válido.",
   INVITACION_INVALIDA: "Ese código de invitación no es válido o ya se usó.",
+  COTIZACION_NO_EXISTE: "No encontramos esa cotización.",
+  LIMITE_PEDIDOS_ABIERTOS: "Ya tenés 5 pedidos abiertos. Cerrá o cancelá alguno para crear otro.",
+  LIMITE_PEDIDOS_DIA: "Llegaste al máximo de pedidos por hoy. Probá mañana.",
+  LIMITE_COTIZACIONES_DIA: "Llegaste al máximo de cotizaciones por hoy. Probá mañana.",
   PLAN_NO_DISPONIBLE: "Ese plan no está disponible.",
 };
 

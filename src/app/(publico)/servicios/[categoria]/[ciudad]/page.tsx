@@ -73,6 +73,10 @@ export default async function ListadoPage({ params, searchParams }: Props) {
             <div className="mt-4 max-w-md"><FormularioInteres ciudad={ws} categoria={cs} /></div>
           </section>
         ) : null}
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-linea bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-gris"><b className="text-tinta">¿Preferís que te cotizen?</b> Contá qué necesitás y los profesionales de {ciudad.nombre} te mandan su precio.</p>
+          <Link href={`/cliente/pedidos/nuevo?categoria=${cs}`} className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-cat-base px-5 font-bold text-cat-sobre">Pedir cotizaciones</Link>
+        </div>
         {(!enOleada || filas.length > 0) ? (
           <>
             {!enOleada ? <FiltrosListado base={base} filtros={filtros} servicios={serviciosCat} /> : null}

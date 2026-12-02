@@ -118,10 +118,10 @@ export default async function PerfilPage({ params }: Props) {
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-2xl border border-linea bg-white p-5">
-            <h2 className="text-lg font-extrabold">Contratá con {SITIO.nombre}</h2>
-            <p className="mt-1 text-sm text-gris">Para proteger tu pago y tus datos, los pedidos se hacen dentro de la plataforma. Creá tu cuenta gratis para empezar.</p>
-            <Link href="/registro" className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-xl bg-cat-base font-bold text-cat-sobre">Crear cuenta gratis</Link>
-            <Link href="/login" className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl border border-linea text-sm font-semibold hover:bg-marca-tinte">Ya tengo cuenta</Link>
+            <h2 className="text-lg font-extrabold">Pedile una cotización</h2>
+            <p className="mt-1 text-sm text-gris">Contale qué necesitás y {p.nombre} te responde con un precio. Tu teléfono y tu dirección solo se comparten si aceptás su cotización.</p>
+            <Link href={`/cliente/pedidos/nuevo?profesional=${p.slug}`} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-xl bg-cat-base font-bold text-cat-sobre" data-testid="pedir-cotizacion">Pedir cotización</Link>
+            <p className="mt-2 text-center text-xs text-gris">Necesitás una cuenta gratis. <Link href="/login" className="font-semibold underline">Ya tengo cuenta</Link></p>
           </div>
           {p.zonas.length ? (
             <div className="rounded-2xl border border-linea bg-white p-5">

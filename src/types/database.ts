@@ -799,6 +799,11 @@ isOneToOne: false
 "fn_comprar_plan":
 { Args: { "p_idem"?: string,"p_plan_id": string }; Returns: string
                            },
+"fn_estimar_comision":
+{ Args: { "p_monto_gs": number,"p_servicio_id": string }; Returns: {
+              "comision_gs": number,"porcentaje": number
+            }[]
+                           },
 "fn_enviar_cotizacion":
 { Args: { "p_mensaje"?: string,"p_monto_gs": number,"p_pedido_id": string }; Returns: string
                            },

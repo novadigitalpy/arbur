@@ -28,9 +28,10 @@ export default async function PanelCliente() {
           <div className="grid grid-cols-2 gap-3">
             <Dato etiqueta="Pedidos" valor={count ?? 0} />
           </div>
-          <p className="mt-4 text-sm text-slate-600">
-            Pronto vas a poder pedir un servicio y recibir cotizaciones de profesionales verificados.
-          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <Link href="/cliente/pedidos/nuevo" className="inline-flex h-12 items-center justify-center rounded-xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">Pedir un servicio</Link>
+            <Link href="/cliente/pedidos" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Mis pedidos</Link>
+          </div>
         </Tarjeta>
         {!ctx.esProfesional ? (
           <Tarjeta titulo="¿Ofrecés un servicio?">

@@ -89,3 +89,11 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Cliente:** `/cliente/perfil`, `/cliente/direcciones` y `/completar-perfil` (pide el teléfono a quienes entran con Google).
 - **Retención de documentos:** `dias_retencion_documentos` (30). Pendiente de revisión legal. La purga hoy es un botón del admin; automatizarla queda para M8/M9.
 - **Pruebas:** `supabase/tests/07_onboarding.sql`, `npm test`, `scripts/e2e-onboarding-dev.mjs` (Auth y Storage reales en arbur-dev; repetir con `supabase/reset_pro3_dev.sql`).
+
+## M4 · Pedidos y cotizaciones
+
+- **Cliente:** `/cliente/pedidos` (lista), `/cliente/pedidos/nuevo` (pedido abierto a la zona, o directo desde el perfil del profesional), `/cliente/pedidos/[id]` (comparar cotizaciones, aceptar, cancelar, confirmar el trabajo, contacto liberado con WhatsApp).
+- **Profesional:** `/pro/pedidos` (bandeja por zona y servicio) y `/pro/pedidos/[id]` (cotizar con la comisión estimada en vivo, retirar, iniciar, terminar, cancelar).
+- **Modelo de cobro:** billetera prepago. La comisión se retiene al aceptar la cotización y se cobra al completar; el cliente le paga directo al profesional.
+- **Seguridad en la base:** filtro anti-fuga de contacto también en pedidos y cotizaciones, límites (`max_pedidos_abiertos`, `max_pedidos_por_dia`, `max_cotizaciones_por_dia` en `configuracion`), avisos dentro de la app. Teléfono y dirección exacta se liberan solo desde "aceptado".
+- **Pruebas:** `supabase/tests/08_pedidos.sql`, `npm test`, `scripts/e2e-pedidos-dev.mjs` (cada corrida gasta 20.000 Gs de saldo de pro1 y crea 2 pedidos de Ana; límite diario 10 pedidos).

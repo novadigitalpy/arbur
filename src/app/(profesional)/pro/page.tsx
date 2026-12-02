@@ -93,6 +93,12 @@ export default async function PanelProfesional({ searchParams }: { searchParams:
           </Tarjeta>
         ) : null}
 
+        {resumen.estado === "aprobado" ? (
+          <Link href="/pro/pedidos" className="flex min-h-14 items-center justify-between rounded-2xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">
+            <span>Pedidos y trabajos</span><span aria-hidden>→</span>
+          </Link>
+        ) : null}
+
         <Tarjeta titulo="Tu billetera">
           <div className="grid grid-cols-2 gap-3">
             <Dato etiqueta="Disponible" valor={formatoGs(billetera?.saldo_gs ?? 0)} />

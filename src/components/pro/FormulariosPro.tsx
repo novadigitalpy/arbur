@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Aviso, Boton, Campo } from "@/components/ui/campos";
 import { agregarServicio, borrarDocumento, borrarFotoTrabajo, borrarServicio, cambiarServicio, enviarVerificacion, guardarDatos, guardarZonas, type EstadoPro } from "@/app/(profesional)/pro/acciones";
 
@@ -29,13 +29,16 @@ export function FormularioDatos({ inicial }: { inicial: { nombre_publico: string
 export function FormularioServicio({ servicios }: { servicios: { id: string; nombre: string; categoria: string }[] }) {
   const [e, accion, pend] = useActionState<EstadoPro, FormData>(agregarServicio, undefined);
   const grupos = [...new Set(servicios.map((s) => s.categoria))];
+  // Controlados: React 19 reinicia el formulario tras cada acción y el <select> volvía a "Elegí uno…".
+  const [servicioId, setServicioId] = useState("");
+  const [unidad, setUnidad] = useState("por trabajo");
   return (
     <form action={accion} className="space-y-4" noValidate key={e?.exito ? "ok" : "form"}>
       {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
       {e?.exito ? <Aviso tipo="exito">{e.exito}</Aviso> : null}
       <div className="space-y-1.5">
         <label htmlFor="servicio_id" className="block text-sm font-medium text-slate-700">Tipo de servicio</label>
-        <select id="servicio_id" name="servicio_id" required defaultValue="" className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
+        <select id="servicio_id" name="servicio_id" required value={servicioId} onChange={(ev) => setServicioId(ev.target.value)} className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
           <option value="" disabled>Elegí uno…</option>
           {grupos.map((g) => <optgroup key={g} label={g}>{servicios.filter((s) => s.categoria === g).map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</optgroup>)}
         </select>
@@ -46,7 +49,7 @@ export function FormularioServicio({ servicios }: { servicios: { id: string; nom
         <Campo etiqueta="Precio desde (Gs.)" name="precio_desde_gs" inputMode="numeric" placeholder="150000" errores={e?.campos?.precio_desde_gs} />
         <div className="space-y-1.5">
           <label htmlFor="unidad" className="block text-sm font-medium text-slate-700">Se cobra</label>
-          <select id="unidad" name="unidad" defaultValue="por trabajo" className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
+          <select id="unidad" name="unidad" value={unidad} onChange={(ev) => setUnidad(ev.target.value)} className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
             {["por trabajo", "por hora", "por día", "por m²"].map((u) => <option key={u}>{u}</option>)}
           </select>
         </div>

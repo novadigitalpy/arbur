@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Aviso, Boton, Campo } from "@/components/ui/campos";
 import { agregarDireccion, completarTelefono, guardarPerfil, type EstadoCliente } from "@/app/(cliente)/cliente/acciones";
 
@@ -35,6 +35,7 @@ export function FormularioTelefono({ next }: { next: string }) {
 
 export function FormularioDireccion({ ciudades }: { ciudades: { id: string; nombre: string }[] }) {
   const [e, accion, pend] = useActionState<EstadoCliente, FormData>(agregarDireccion, undefined);
+  const [ciudad, setCiudad] = useState(""); // controlado: React 19 reinicia el formulario tras cada acción
   return (
     <form action={accion} className="space-y-4" noValidate key={e?.exito ? "ok" : "f"}>
       {e?.error ? <Aviso tipo="error">{e.error}</Aviso> : null}
@@ -42,7 +43,7 @@ export function FormularioDireccion({ ciudades }: { ciudades: { id: string; nomb
       <Campo etiqueta="Nombre (ej.: Casa, Oficina)" name="alias" defaultValue="Casa" errores={e?.campos?.alias} required />
       <div className="space-y-1.5">
         <label htmlFor="ciudad_id" className="block text-sm font-medium text-slate-700">Ciudad</label>
-        <select id="ciudad_id" name="ciudad_id" required defaultValue="" className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
+        <select id="ciudad_id" name="ciudad_id" required value={ciudad} onChange={(ev) => setCiudad(ev.target.value)} className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
           <option value="" disabled>Elegí tu ciudad…</option>
           {ciudades.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
