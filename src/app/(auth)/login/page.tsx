@@ -15,6 +15,7 @@ const ERRORES: Record<string, string> = {
   navegador:
     "El enlace se abrió en otro navegador o ventana distinta de donde empezaste. Volvé a empezar y abrilo todo en el mismo navegador (sin cambiar de perfil ni de ventana privada).",
   bloqueado: "Tu cuenta está bloqueada. Escribinos para ayudarte.",
+  inactividad: "Cerramos tu sesión por inactividad. Ingresá de nuevo.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {

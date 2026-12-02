@@ -69,6 +69,15 @@ const MENSAJES: Record<string, string> = {
   DESCRIPCION_REQUERIDA: "Contanos qué pasó (entre 10 y 2000 caracteres).",
   DEMASIADOS_MENSAJES: "Este reclamo llegó al máximo de mensajes. El equipo de Arburt lo va a revisar.",
   RESOLUCION_REQUERIDA: "Explicá la resolución (mínimo 10 caracteres): la ven las dos partes.",
+  MFA_REQUERIDO: "Esa persona primero tiene que activar la verificación en dos pasos desde su cuenta.",
+  ACCION_SOBRE_SI_MISMO: "No podés hacer esto sobre tu propia cuenta.",
+  USUARIO_NO_EXISTE: "No encontramos a esa persona.",
+  ES_ADMINISTRADOR: "Es administradora o administrador: primero quitale el acceso de administración.",
+  ULTIMO_ADMIN: "Tiene que quedar al menos una persona con acceso de administración.",
+  DEMASIADOS_INTENTOS: "Demasiados intentos fallidos. Esperá una hora o pedí ayuda a otra persona del equipo.",
+  SLUG_REPETIDO: "Ya existe algo con ese identificador. Elegí otro.",
+  ORDEN_INVALIDO: "El orden debe ser un número entre 0 y 9999.",
+  CATALOGO_NO_EXISTE: "No encontramos ese elemento del catálogo.",
   RESULTADO_INVALIDO: "Elegí cómo se resuelve el reclamo.",
 };
 

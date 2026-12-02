@@ -43,7 +43,7 @@ export async function obtenerContexto(supabase: SupabaseClient<Database>): Promi
 
 /** Panel al que corresponde ir según el rol (admin con MFA > profesional > cliente). */
 export function panelPorRol(c: Pick<Contexto, "esAdmin" | "esProfesional" | "aal">): string {
-  if (c.esAdmin && c.aal === "aal2") return "/admin";
+  if (c.esAdmin) return c.aal === "aal2" ? "/admin" : "/seguridad";
   if (c.esProfesional) return "/pro";
   return "/cliente";
 }
@@ -66,6 +66,6 @@ export function destinoSeguro(next: string | null | undefined): string | null {
 export async function exigirAdmin(supabase: SupabaseClient<Database>, destino: string): Promise<Contexto> {
   const ctx = await exigirSesion(supabase, destino);
   if (!ctx.esAdmin) redirect("/cuenta");
-  if (ctx.aal !== "aal2") redirect("/admin");
+  if (ctx.aal !== "aal2") redirect(`/seguridad?next=${encodeURIComponent(destino)}`);
   return ctx;
 }

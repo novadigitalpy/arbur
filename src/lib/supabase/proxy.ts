@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
-const RUTAS_PRIVADAS = ["/cliente", "/pro", "/admin", "/cuenta"];
+const RUTAS_PRIVADAS = ["/cliente", "/pro", "/admin", "/cuenta", "/seguridad"];
 
 /**
  * Refresca la sesión en cada request y redirige a /login si falta.

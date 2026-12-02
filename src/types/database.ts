@@ -1008,6 +1008,41 @@ isOneToOne: false
 "fn_resolver_reclamo":
 { Args: { "p_reclamo": string,"p_resultado": string,"p_resolucion": string }; Returns: undefined
                            },
+"fn_generar_codigos_respaldo":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"fn_codigos_respaldo_restantes":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"fn_recuperar_mfa":
+{ Args: { "p_codigo": string }; Returns: boolean
+                           },
+"fn_dar_admin":
+{ Args: { "p_perfil": string,"p_dar": boolean,"p_motivo": string }; Returns: undefined
+                           },
+"fn_bloquear_cuenta":
+{ Args: { "p_perfil": string,"p_bloquear": boolean,"p_motivo": string }; Returns: number
+                           },
+"fn_buscar_usuarios":
+{ Args: { "p_texto"?: string | null,"p_rol"?: string | null,"p_estado"?: string | null,"p_limite"?: number,"p_offset"?: number }; Returns: {
+              "id": string,"nombre": string | null,"apellido": string | null,"email": string | null,"telefono": string | null,"es_admin": boolean,"es_profesional": boolean,"estado": string,"creado_en": string,"total": number
+            }[]
+                           },
+"fn_ficha_usuario":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"fn_guardar_categoria":
+{ Args: { "p_id": string | null,"p_nombre": string,"p_slug": string,"p_descripcion": string | null,"p_orden": number,"p_activo": boolean }; Returns: string
+                           },
+"fn_guardar_servicio":
+{ Args: { "p_id": string | null,"p_categoria_id": string,"p_nombre": string,"p_slug": string,"p_descripcion": string | null,"p_activo": boolean }; Returns: string
+                           },
+"fn_guardar_ciudad":
+{ Args: { "p_id": string | null,"p_departamento_id": string,"p_nombre": string,"p_slug": string,"p_activo": boolean }; Returns: string
+                           },
+"fn_dashboard":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "fn_completar_pedido":
 { Args: { "p_pedido_id": string }; Returns: undefined
                            },
