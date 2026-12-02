@@ -1,0 +1,22 @@
+import { timingSafeEqual } from "node:crypto";
+import { despachar } from "@/lib/notificaciones/despacho";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/**
+ * Despacha los avisos pendientes (push y correo). Lo llama una tarea programada cada minuto.
+ * Autenticación: `Authorization: Bearer <DESPACHADOR_SECRETO>`. Sin el secreto correcto no revela nada.
+ */
+export async function POST(req: Request) {
+  const esperado = process.env.DESPACHADOR_SECRETO ?? "";
+  const recibido = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const a = Buffer.from(recibido), b = Buffer.from(esperado);
+  if (esperado.length < 32 || a.length !== b.length || !timingSafeEqual(a, b)) return new Response(null, { status: 401 });
+  try {
+    return Response.json(await despachar(esperado));
+  } catch (e) {
+    console.error("[despachar]", e instanceof Error ? e.message : e);
+    return Response.json({ error: "No se pudo despachar." }, { status: 500 });
+  }
+}

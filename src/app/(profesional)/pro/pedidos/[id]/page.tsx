@@ -29,6 +29,8 @@ export default async function DetallePedidoPro({ params }: { params: Promise<{ i
     p.fotos.length ? supabase.storage.from("pedidos-adjuntos").createSignedUrls(p.fotos, 300) : Promise.resolve({ data: [] as { signedUrl: string }[] }),
     liberado ? supabase.from("perfiles").select("nombre, apellido, telefono").eq("id", p.cliente_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const { count: sinLeer } = await supabase.from("mensajes").select("id", { count: "exact", head: true }).eq("pedido_id", id).eq("profesional_id", ctx.userId).neq("emisor_id", ctx.userId).is("leido_en", null);
+  const hayHilo = mio || !!miCot;
   const est = ESTADOS_PEDIDO[p.estado];
   const wa = numeroWhatsApp(cliente.data?.telefono);
   const vencido = p.expira_en ? new Date(p.expira_en) < new Date() : false;
@@ -51,6 +53,12 @@ export default async function DetallePedidoPro({ params }: { params: Promise<{ i
             {wa ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-12 items-center rounded-xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700">Escribir por WhatsApp</a> : null}
             <p className="mt-3 text-xs text-slate-500">Acordado: <b>{formatoGs(p.monto_acordado_gs ?? 0)}</b>. Cobrás el trabajo directo al cliente. Arburt te retuvo {formatoGs(p.comision_gs ?? 0)} de comisión.</p>
           </Tarjeta>
+        ) : null}
+
+        {hayHilo ? (
+          <Link href={`/pro/pedidos/${id}/chat`} data-testid="abrir-chat" className="flex min-h-12 items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 font-semibold text-slate-900 hover:bg-slate-50">
+            <span>💬 Chat con el cliente{sinLeer ? ` (${sinLeer} nuevo${sinLeer === 1 ? "" : "s"})` : ""}</span><span aria-hidden>→</span>
+          </Link>
         ) : null}
 
         <Tarjeta titulo="Qué necesita">

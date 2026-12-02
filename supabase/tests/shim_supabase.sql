@@ -26,7 +26,8 @@ create table if not exists auth.users (
   email text unique,
   raw_user_meta_data jsonb default '{}'::jsonb,
   raw_app_meta_data jsonb default '{}'::jsonb,
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  email_confirmed_at timestamptz default now()
 );
 
 create or replace function auth.jwt() returns jsonb language sql stable as $$

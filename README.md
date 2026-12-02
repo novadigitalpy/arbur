@@ -97,3 +97,13 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Modelo de cobro:** billetera prepago. La comisión se retiene al aceptar la cotización y se cobra al completar; el cliente le paga directo al profesional.
 - **Seguridad en la base:** filtro anti-fuga de contacto también en pedidos y cotizaciones, límites (`max_pedidos_abiertos`, `max_pedidos_por_dia`, `max_cotizaciones_por_dia` en `configuracion`), avisos dentro de la app. Teléfono y dirección exacta se liberan solo desde "aceptado".
 - **Pruebas:** `supabase/tests/08_pedidos.sql`, `npm test`, `scripts/e2e-pedidos-dev.mjs` (cada corrida gasta 20.000 Gs de saldo de pro1 y crea 2 pedidos de Ana; límite diario 10 pedidos).
+
+## M5 · Chat y notificaciones
+
+- **Chat por pedido** (`/cliente/pedidos/[id]/chat/[proId]`, `/pro/pedidos/[id]/chat`): tiempo real con Supabase Realtime (con respaldo por consulta cada 6 s), tilde de leído, fotos adjuntas (bucket privado, URL firmada), filtro anti-fuga antes de aceptar y chat libre después; se cierra al completar/cancelar. Límite de mensajes por minuto en `configuracion`.
+- **Avisos:** campana en los paneles, `/notificaciones` (lista + preferencias por canal y por tipo) y avisos fuera de la app por **push** (PWA) y **correo**. Los avisos nunca llevan teléfonos ni direcciones.
+- **PWA:** `manifest.webmanifest`, `public/sw.js` (push y pantalla sin conexión; no guarda datos privados) e íconos (`scripts/generar-iconos.mjs`).
+- **Despachador:** `POST /api/despachar` con `Authorization: Bearer <DESPACHADOR_SECRETO>`. No usa clave de servicio: se autentica ante la base con un secreto largo (solo su hash está en `private.despachador`). Debe llamarlo una tarea programada cada minuto (p. ej. `pg_cron` + `pg_net` apuntando a `https://TU-DOMINIO/api/despachar`).
+- **Variables de entorno (hosting):** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `DESPACHADOR_SECRETO` (generalas con `node scripts/generar-claves-push.mjs`), y para el correo `RESEND_API_KEY` + `EMAIL_REMITENTE` (requiere dominio con SPF/DKIM). Sin proveedor de correo el envío queda como `sin_proveedor` y no se reintenta.
+- **Control del administrador:** `/admin/notificaciones` (estado de la cola, textos y canales de cada aviso, avisos generales por audiencia/ciudad, clave del despachador), `/admin/mensajes` (buscar y ocultar mensajes, con auditoría) y `/admin/configuracion` (todos los parámetros del sistema, con validación y auditoría).
+- **Pruebas:** `supabase/tests/09_chat_notificaciones.sql`, `npm test` y `scripts/e2e-chat-dev.mjs` (Auth, Storage y Realtime reales; requiere el servidor con las variables del despachador).

@@ -35,6 +35,8 @@ const MENSAJES: Record<string, string> = {
   LIMITE_PEDIDOS_ABIERTOS: "Ya tenés 5 pedidos abiertos. Cerrá o cancelá alguno para crear otro.",
   LIMITE_PEDIDOS_DIA: "Llegaste al máximo de pedidos por hoy. Probá mañana.",
   LIMITE_COTIZACIONES_DIA: "Llegaste al máximo de cotizaciones por hoy. Probá mañana.",
+  CHAT_CERRADO: "Este chat está cerrado porque el pedido ya terminó.",
+  LIMITE_MENSAJES: "Estás enviando mensajes muy rápido. Esperá un momento.",
   PLAN_NO_DISPONIBLE: "Ese plan no está disponible.",
 };
 

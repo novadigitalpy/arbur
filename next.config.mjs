@@ -20,6 +20,8 @@ const csp = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   // Google/Supabase: el botón "Continuar con Google" redirige a Supabase y de ahí a accounts.google.com.
   "form-action 'self' https://*.supabase.co https://accounts.google.com",
   ...(esDesarrollo ? [] : ["upgrade-insecure-requests"]),
@@ -48,6 +50,8 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
         ],
       },
+      // El service worker nunca se cachea (así las actualizaciones llegan) y solo controla este sitio.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
 };

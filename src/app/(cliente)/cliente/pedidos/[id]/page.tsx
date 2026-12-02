@@ -31,6 +31,8 @@ export default async function DetallePedido({ params }: { params: Promise<{ id: 
     CONTACTO_LIBERADO.includes(p.estado) && p.profesional_id
       ? supabase.from("perfiles").select("nombre, apellido, telefono").eq("id", p.profesional_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const { data: sinLeer } = await supabase.from("mensajes").select("profesional_id").eq("pedido_id", id).neq("emisor_id", ctx.userId).is("leido_en", null);
+  const noLeidos = (pro: string) => (sinLeer ?? []).filter((m) => m.profesional_id === pro).length;
   const vigentes = (cots ?? []).filter((c) => c.estado === "enviada" && new Date(c.valida_hasta) > new Date());
   const elegida = (cots ?? []).find((c) => c.estado === "aceptada");
   const wa = numeroWhatsApp(contacto.data?.telefono);
@@ -57,6 +59,11 @@ export default async function DetallePedido({ params }: { params: Promise<{ id: 
             <p className="text-lg font-semibold text-slate-900">{elegida?.profesionales?.nombre_publico ?? `${contacto.data.nombre ?? ""} ${contacto.data.apellido ?? ""}`}</p>
             <p className="mt-1 text-slate-700">Teléfono: <b data-testid="telefono-pro">{contacto.data.telefono}</b></p>
             {wa ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-12 items-center rounded-xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700">Escribir por WhatsApp</a> : null}
+            {p.profesional_id ? (
+              <Link href={`/cliente/pedidos/${id}/chat/${p.profesional_id}`} data-testid="abrir-chat" className="mt-3 ml-0 inline-flex h-12 items-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50 sm:ml-2">
+                💬 Chat{noLeidos(p.profesional_id) ? ` (${noLeidos(p.profesional_id)} nuevo${noLeidos(p.profesional_id) === 1 ? "" : "s"})` : ""}
+              </Link>
+            ) : null}
             <p className="mt-3 text-xs text-slate-500">Acordá con el profesional los detalles. El pago del trabajo es directo entre ustedes; Arburt no te cobra nada.</p>
           </Tarjeta>
         ) : null}
@@ -95,7 +102,12 @@ export default async function DetallePedido({ params }: { params: Promise<{ id: 
                     </div>
                     {c.mensaje ? <p className="mt-2 text-sm text-slate-700">“{c.mensaje}”</p> : null}
                     <p className="mt-2 text-xs text-slate-500">Válida hasta {fechaHora(c.valida_hasta)}</p>
-                    <div className="mt-3"><BotonAceptar pedidoId={id} cotizacionId={c.id} /></div>
+                    <div className="mt-3 space-y-2">
+                      <Link href={`/cliente/pedidos/${id}/chat/${c.profesional_id}`} data-testid={`chat-${c.profesional_id}`} className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-slate-300 font-semibold text-slate-800 hover:bg-slate-50">
+                        💬 Preguntar al profesional{noLeidos(c.profesional_id) ? ` (${noLeidos(c.profesional_id)} nuevo${noLeidos(c.profesional_id) === 1 ? "" : "s"})` : ""}
+                      </Link>
+                      <BotonAceptar pedidoId={id} cotizacionId={c.id} />
+                    </div>
                   </li>
                 ))}
               </ul>

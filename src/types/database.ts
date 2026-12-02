@@ -260,6 +260,60 @@ isOneToOne: true
       referencedColumns: ["perfil_id"]
     }
                   ]
+                },"plantillas_notificacion": {
+                  Row: {
+                    "activa": boolean,"actualizado_en": string,"canal_email": boolean,"canal_push": boolean,"cuerpo": string | null,"nombre": string,"tipo": string,"titulo": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activa"?: boolean,"actualizado_en"?: string,"canal_email"?: boolean,"canal_push"?: boolean,"cuerpo"?: string | null,"nombre": string,"tipo": string,"titulo"?: string | null
+                  }
+                  Update: {
+                    "activa"?: boolean,"actualizado_en"?: string,"canal_email"?: boolean,"canal_push"?: boolean,"cuerpo"?: string | null,"nombre": string,"tipo": string,"titulo"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"preferencias_notificacion": {
+                  Row: {
+                    "actualizado_en": string,"email": boolean,"perfil_id": string,"push": boolean,"silenciados": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"email"?: boolean,"perfil_id": string,"push"?: boolean,"silenciados"?: (string)[]
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"email"?: boolean,"perfil_id": string,"push"?: boolean,"silenciados"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preferencias_notificacion_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: true
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_suscripciones": {
+                  Row: {
+                    "agente": string | null,"auth": string,"creado_en": string,"endpoint": string,"id": string,"p256dh": string,"perfil_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agente"?: string | null,"auth": string,"creado_en"?: string,"endpoint": string,"id"?: string,"p256dh": string,"perfil_id": string
+                  }
+                  Update: {
+                    "agente"?: string | null,"auth": string,"creado_en"?: string,"endpoint": string,"id"?: string,"p256dh": string,"perfil_id": string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_suscripciones_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"interesados": {
                   Row: {
                     "categoria_id": string | null,"ciudad_id": string,"consentimiento": boolean,"creado_en": string,"email": string | null,"id": string,"origen": string,"telefono": string | null
@@ -288,14 +342,14 @@ isOneToOne: false
                   ]
                 },"mensajes": {
                   Row: {
-                    "adjunto_path": string | null,"creado_en": string,"cuerpo": string,"emisor_id": string,"filtrado": boolean,"id": string,"leido_en": string | null,"pedido_id": string,"profesional_id": string
+                    "adjunto_path": string | null,"creado_en": string,"cuerpo": string,"emisor_id": string,"filtrado": boolean,"id": string,"leido_en": string | null,"pedido_id": string,"profesional_id": string,"oculto": boolean,"oculto_motivo": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adjunto_path"?: string | null,"creado_en"?: string,"cuerpo": string,"emisor_id": string,"filtrado"?: boolean,"id"?: string,"leido_en"?: string | null,"pedido_id": string,"profesional_id": string
+                    "adjunto_path"?: string | null,"creado_en"?: string,"cuerpo": string,"emisor_id": string,"filtrado"?: boolean,"id"?: string,"leido_en"?: string | null,"pedido_id": string,"profesional_id": string,"oculto"?: boolean,"oculto_motivo"?: string | null
                   }
                   Update: {
-                    "adjunto_path"?: string | null,"creado_en"?: string,"cuerpo"?: string,"emisor_id"?: string,"filtrado"?: boolean,"id"?: string,"leido_en"?: string | null,"pedido_id"?: string,"profesional_id"?: string
+                    "adjunto_path"?: string | null,"creado_en"?: string,"cuerpo"?: string,"emisor_id"?: string,"filtrado"?: boolean,"id"?: string,"leido_en"?: string | null,"pedido_id"?: string,"profesional_id"?: string,"oculto"?: boolean,"oculto_motivo"?: string | null
                   }
                   Relationships: [
                     {
@@ -352,14 +406,14 @@ isOneToOne: false
                   ]
                 },"notificaciones": {
                   Row: {
-                    "canales_enviados": NonNullable<Json>,"creado_en": string,"cuerpo": string | null,"id": string,"leida": boolean,"perfil_id": string,"tipo": string,"titulo": string,"url": string | null
+                    "canales_enviados": NonNullable<Json>,"creado_en": string,"cuerpo": string | null,"id": string,"leida": boolean,"perfil_id": string,"tipo": string,"titulo": string,"url": string | null,"intentos": number,"procesada_en": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "canales_enviados"?: NonNullable<Json>,"creado_en"?: string,"cuerpo"?: string | null,"id"?: string,"leida"?: boolean,"perfil_id": string,"tipo": string,"titulo": string,"url"?: string | null
+                    "canales_enviados"?: NonNullable<Json>,"creado_en"?: string,"cuerpo"?: string | null,"id"?: string,"leida"?: boolean,"perfil_id": string,"tipo": string,"titulo": string,"url"?: string | null,"intentos"?: number,"procesada_en"?: string | null
                   }
                   Update: {
-                    "canales_enviados"?: NonNullable<Json>,"creado_en"?: string,"cuerpo"?: string | null,"id"?: string,"leida"?: boolean,"perfil_id"?: string,"tipo"?: string,"titulo"?: string,"url"?: string | null
+                    "canales_enviados"?: NonNullable<Json>,"creado_en"?: string,"cuerpo"?: string | null,"id"?: string,"leida"?: boolean,"perfil_id"?: string,"tipo"?: string,"titulo"?: string,"url"?: string | null,"intentos"?: number,"procesada_en"?: string | null
                   }
                   Relationships: [
                     {
@@ -784,6 +838,35 @@ isOneToOne: false
 { Args: { "p_codigo": string }; Returns: {
               "categoria": string,"ciudad": string
             }[]
+                           },
+"fn_aviso_masivo":
+{ Args: { "p_audiencia": string,"p_ciudad"?: string,"p_cuerpo"?: string,"p_titulo": string,"p_url"?: string }; Returns: number
+                           },
+"fn_borrar_suscripcion":
+{ Args: { "p_endpoint": string,"p_secreto": string }; Returns: undefined
+                           },
+"fn_cerrar_notificacion":
+{ Args: { "p_id": string,"p_reintentar"?: boolean,"p_resultado": Json,"p_secreto": string }; Returns: undefined
+                           },
+"fn_cola_notificaciones":
+{ Args: { "p_limite"?: number,"p_secreto": string }; Returns: {
+              "cuerpo": string | null,"email": string | null,"id": string,"perfil_id": string,"quiere_email": boolean,"quiere_push": boolean,"suscripciones": Json,"tipo": string,"titulo": string,"url": string | null
+            }[]
+                           },
+"fn_configurar_despachador":
+{ Args: { "p_secreto_hash": string }; Returns: undefined
+                           },
+"fn_estado_despachador":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"fn_guardar_configuracion":
+{ Args: { "p_clave": string,"p_valor": Json }; Returns: undefined
+                           },
+"fn_guardar_plantilla":
+{ Args: { "p_activa": boolean,"p_canal_email": boolean,"p_canal_push": boolean,"p_cuerpo": string,"p_tipo": string,"p_titulo": string }; Returns: undefined
+                           },
+"fn_moderar_mensaje":
+{ Args: { "p_mensaje_id": string,"p_motivo"?: string,"p_ocultar": boolean }; Returns: undefined
                            },
 "fn_cancelar_pedido":
 { Args: { "p_motivo"?: string,"p_pedido_id": string }; Returns: undefined
