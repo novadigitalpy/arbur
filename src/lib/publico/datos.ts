@@ -82,7 +82,8 @@ export type PerfilPublico = {
   servicios: { titulo: string; descripcion: string | null; precio: number | null; unidad: string | null; servicio: string; categoria: { nombre: string; slug: string; color: string } }[];
   zonas: { ciudad: string; slug: string; departamento: string }[];
   fotos: { path: string; descripcion: string | null }[];
-  resenas: { id: string; calificacion: number; comentario: string | null; respuesta: string | null; creadoEn: string }[];
+  resenas: { id: string; calificacion: number; comentario: string | null; respuesta: string | null; creadoEn: string; servicio: string; nombreCliente: string | null }[];
+  distribucion: { 1: number; 2: number; 3: number; 4: number; 5: number };
 };
 
 export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null> {
@@ -99,10 +100,12 @@ export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null>
         .eq("profesional_id", p.perfil_id).eq("activo", true).order("creado_en"),
       db.from("profesional_cobertura").select("ciudades(nombre, slug, departamentos(nombre))").eq("profesional_id", p.perfil_id),
       db.from("fotos_trabajos").select("path, descripcion").eq("profesional_id", p.perfil_id).order("orden").limit(12),
-      db.from("resenas").select("id, calificacion, comentario, respuesta_pro, creado_en").eq("profesional_id", p.perfil_id).order("creado_en", { ascending: false }).limit(10),
+      db.rpc("fn_resenas_publicas", { p_slug: slug, p_limite: 10, p_offset: 0 }),
       db.from("profesional_plan_publico").select("etiqueta").eq("profesional_id", p.perfil_id).gt("hasta", new Date().toISOString()).maybeSingle(),
     ]);
-    for (const r of [srv, cob, fot, res, plan]) if (r.error) throw r.error;
+    const resumen = await db.rpc("fn_resumen_resenas", { p_slug: slug });
+    for (const r of [srv, cob, fot, res, plan, resumen]) if (r.error) throw r.error;
+    const d = (resumen.data ?? {}) as Record<string, number>;
     return {
       slug: p.slug, perfilId: p.perfil_id, nombre: p.nombre_publico, fotoPath: p.foto_path, descripcion: p.descripcion,
       anios: p.anios_experiencia, fundador: p.fundador, antecedentes: p.insignia_antecedentes, plan: plan.data?.etiqueta ?? null, calificacion: Number(p.calificacion_prom), resenasTotal: p.resenas_total, trabajos: p.trabajos_completados,
@@ -113,7 +116,8 @@ export async function obtenerPerfil(slug: string): Promise<PerfilPublico | null>
       })),
       zonas: (cob.data ?? []).filter((c) => c.ciudades).map((c) => ({ ciudad: c.ciudades!.nombre, slug: c.ciudades!.slug, departamento: c.ciudades!.departamentos?.nombre ?? "" })),
       fotos: fot.data ?? [],
-      resenas: (res.data ?? []).map((r) => ({ id: r.id, calificacion: r.calificacion, comentario: r.comentario, respuesta: r.respuesta_pro, creadoEn: r.creado_en })),
+      resenas: (res.data ?? []).map((r) => ({ id: r.id, calificacion: r.calificacion, comentario: r.comentario, respuesta: r.respuesta_pro, creadoEn: r.creado_en, servicio: r.servicio, nombreCliente: r.nombre_cliente })),
+      distribucion: { 1: d.d1 ?? 0, 2: d.d2 ?? 0, 3: d.d3 ?? 0, 4: d.d4 ?? 0, 5: d.d5 ?? 0 },
     } satisfies PerfilPublico;
   }, null);
 }

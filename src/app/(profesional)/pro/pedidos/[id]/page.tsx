@@ -4,6 +4,7 @@ import { cargarPaginaPro } from "@/lib/pro/pagina";
 import { uuid } from "@/lib/validacion/comunes";
 import { formatoGs } from "@/lib/dinero";
 import { CONTACTO_LIBERADO, ESTADOS_PEDIDO, FRANJAS, numeroWhatsApp } from "@/lib/pedidos";
+import { puedeReclamar } from "@/lib/reclamos";
 import { Dato, Encabezado, Tarjeta } from "@/components/ui/Encabezado";
 import { FormularioCotizar } from "@/components/pedidos/Acciones";
 import { cancelarTrabajo, iniciarTrabajo, marcarTerminado, retirarCotizacion } from "../../pedidos-acciones";
@@ -16,7 +17,7 @@ export default async function DetallePedidoPro({ params }: { params: Promise<{ i
   const { supabase, ctx, resumen } = await cargarPaginaPro(`/pro/pedidos/${id}`);
   // RLS decide si este pedido es visible para este profesional (zona/servicio, directo o suyo).
   const { data: p } = await supabase.from("pedidos")
-    .select("id, estado, modo, descripcion, fotos, fecha_preferida, franja, servicio_id, profesional_id, cliente_id, monto_acordado_gs, comision_gs, expira_en, servicios(nombre), ciudades(nombre), direcciones(alias, calle, referencia)")
+    .select("id, estado, modo, descripcion, fotos, fecha_preferida, franja, servicio_id, profesional_id, cliente_id, monto_acordado_gs, comision_gs, expira_en, servicios(nombre), ciudades(nombre), direcciones(alias, calle, referencia), completado_en")
     .eq("id", id).maybeSingle();
   if (!p) notFound();
   const mio = p.profesional_id === ctx.userId;
@@ -33,6 +34,11 @@ export default async function DetallePedidoPro({ params }: { params: Promise<{ i
   const hayHilo = mio || !!miCot;
   const est = ESTADOS_PEDIDO[p.estado];
   const wa = numeroWhatsApp(cliente.data?.telefono);
+  const [{ data: reclamo }, { data: cfgRec }] = mio ? await Promise.all([
+    supabase.from("reclamos").select("id, estado").eq("pedido_id", id).order("creado_en", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("configuracion").select("valor").eq("clave", "dias_plazo_reclamo").maybeSingle(),
+  ]) : [{ data: null }, { data: null }];
+  const puedeReclamarAhora = mio && !reclamo && puedeReclamar(p.estado, p.completado_en, Number(cfgRec?.valor ?? 7), new Date().getTime());
   const vencido = p.expira_en ? new Date(p.expira_en) < new Date() : false;
 
   return (
@@ -53,6 +59,15 @@ export default async function DetallePedidoPro({ params }: { params: Promise<{ i
             {wa ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-12 items-center rounded-xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700">Escribir por WhatsApp</a> : null}
             <p className="mt-3 text-xs text-slate-500">Acordado: <b>{formatoGs(p.monto_acordado_gs ?? 0)}</b>. Cobrás el trabajo directo al cliente. Arburt te retuvo {formatoGs(p.comision_gs ?? 0)} de comisión.</p>
           </Tarjeta>
+        ) : null}
+
+        {p.estado === "en_disputa" ? (
+          <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="aviso-disputa">Este trabajo tiene un reclamo en revisión. Tu comisión queda retenida hasta que se resuelva.</p>
+        ) : null}
+        {reclamo ? (
+          <Link href={`/pro/pedidos/${id}/reclamo`} data-testid="ver-reclamo" className="flex min-h-12 items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 font-semibold text-amber-900"><span>Ver el reclamo</span><span aria-hidden>→</span></Link>
+        ) : puedeReclamarAhora ? (
+          <Link href={`/pro/pedidos/${id}/reclamo`} data-testid="tuve-un-problema" className="flex min-h-12 items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 font-semibold text-slate-800 hover:bg-slate-50"><span>Tuve un problema con este trabajo</span><span aria-hidden>→</span></Link>
         ) : null}
 
         {hayHilo ? (

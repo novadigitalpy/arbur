@@ -53,6 +53,23 @@ const MENSAJES: Record<string, string> = {
   LIMITES_INVALIDOS: "Los montos mínimo y máximo no son válidos (el mínimo no puede superar al máximo).",
   CATEGORIA_INVALIDA: "La categoría no existe.",
   PLAN_NO_DISPONIBLE: "Ese plan no está disponible.",
+  PLAZO_RESENA_VENCIDO: "Ya pasó el plazo para dejar una reseña de este trabajo.",
+  EDICION_NO_PERMITIDA: "Ya no se puede editar esto (se edita una sola vez y dentro del plazo).",
+  CALIFICACION_INVALIDA: "Elegí de 1 a 5 estrellas.",
+  TEXTO_DEMASIADO_LARGO: "El texto es demasiado largo.",
+  TEXTO_INVALIDO: "Escribí un texto válido (entre 2 y 2000 caracteres).",
+  MOTIVO_INVALIDO: "Elegí un motivo de la lista.",
+  DENUNCIA_YA_ABIERTA: "Esa reseña ya tiene una denuncia en revisión.",
+  DEMASIADAS_DENUNCIAS: "Ya tenés varias denuncias en revisión. Esperá a que las resolvamos.",
+  RESENA_NO_EXISTE: "No encontramos esa reseña.",
+  RECLAMO_NO_EXISTE: "No encontramos ese reclamo.",
+  RECLAMO_YA_ABIERTO: "Este trabajo ya tiene un reclamo abierto.",
+  RECLAMO_NO_PERMITIDO: "Ya no se puede abrir un reclamo sobre este trabajo (el plazo venció o el estado no lo permite).",
+  LIMITE_RECLAMOS: "Llegaste al máximo de reclamos de este mes. Escribinos si necesitás ayuda.",
+  DESCRIPCION_REQUERIDA: "Contanos qué pasó (entre 10 y 2000 caracteres).",
+  DEMASIADOS_MENSAJES: "Este reclamo llegó al máximo de mensajes. El equipo de Arburt lo va a revisar.",
+  RESOLUCION_REQUERIDA: "Explicá la resolución (mínimo 10 caracteres): la ven las dos partes.",
+  RESULTADO_INVALIDO: "Elegí cómo se resuelve el reclamo.",
 };
 
 /** Devuelve un mensaje para mostrar al usuario. El error técnico real se registra aparte, nunca se muestra. */

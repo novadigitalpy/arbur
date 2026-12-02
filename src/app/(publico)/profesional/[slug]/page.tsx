@@ -104,15 +104,34 @@ export default async function PerfilPage({ params }: Props) {
           <section aria-labelledby="h-res">
             <h2 id="h-res" className="text-xl font-extrabold">Opiniones de clientes</h2>
             {p.resenas.length ? (
-              <ul className="mt-3 space-y-3">
-                {p.resenas.map((r) => (
-                  <li key={r.id} className="rounded-2xl border border-linea bg-white p-4">
-                    <div className="flex items-center justify-between"><Estrellas valor={r.calificacion} total={1} /><time dateTime={r.creadoEn} className="text-xs text-gris">{fecha(r.creadoEn)}</time></div>
-                    {r.comentario ? <p className="mt-2 text-gris">{r.comentario}</p> : null}
-                    {r.respuesta ? <p className="mt-2 rounded-xl bg-cat-tinte p-3 text-sm text-tinta"><b>Respuesta de {p.nombre}:</b> {r.respuesta}</p> : null}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <div className="mt-3 rounded-2xl border border-linea bg-white p-4" data-testid="distribucion-resenas">
+                  <Estrellas valor={p.calificacion} total={p.resenasTotal} tamano="lg" />
+                  <ul className="mt-3 space-y-1.5">
+                    {([5, 4, 3, 2, 1] as const).map((n) => {
+                      const cant = p.distribucion[n];
+                      const pct = p.resenasTotal ? Math.round((cant / p.resenasTotal) * 100) : 0;
+                      return (
+                        <li key={n} className="flex items-center gap-2 text-sm text-gris">
+                          <span className="w-12 shrink-0">{n} ★</span>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-linea"><span className="block h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} /></span>
+                          <span className="w-8 shrink-0 text-right">{cant}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+                <ul className="mt-3 space-y-3">
+                  {p.resenas.map((r) => (
+                    <li key={r.id} className="rounded-2xl border border-linea bg-white p-4">
+                      <div className="flex items-center justify-between"><Estrellas valor={r.calificacion} total={1} /><time dateTime={r.creadoEn} className="text-xs text-gris">{fecha(r.creadoEn)}</time></div>
+                      <p className="mt-1 text-xs text-gris">{r.nombreCliente ?? "Cliente verificado"} · {r.servicio}</p>
+                      {r.comentario ? <p className="mt-2 text-gris">{r.comentario}</p> : null}
+                      {r.respuesta ? <p className="mt-2 rounded-xl bg-cat-tinte p-3 text-sm text-tinta"><b>Respuesta de {p.nombre}:</b> {r.respuesta}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : <p className="mt-2 text-gris">Todavía no tiene opiniones. Las reseñas solo las dejan clientes que contrataron un trabajo real.</p>}
           </section>
         </div>

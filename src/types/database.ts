@@ -646,16 +646,74 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"reclamos": {
+                },"resenas_reportes": {
                   Row: {
-                    "creado_en": string,"creado_por": string,"descripcion": string | null,"estado": Database["public"]['Enums']["estado_reclamo"],"id": string,"motivo": string,"pedido_id": string,"resolucion": string | null,"resuelto_en": string | null,"resuelto_por": string | null
+                    "id": string,"resena_id": string,"reportado_por": string,"motivo": string,"detalle": string | null,"estado": string,"resolucion": string | null,"resuelto_por": string | null,"creado_en": string,"resuelto_en": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"creado_por": string,"descripcion"?: string | null,"estado"?: Database["public"]['Enums']["estado_reclamo"],"id"?: string,"motivo": string,"pedido_id": string,"resolucion"?: string | null,"resuelto_en"?: string | null,"resuelto_por"?: string | null
+                    "id"?: string,"resena_id"?: string,"reportado_por"?: string,"motivo"?: string,"detalle"?: string | null,"estado"?: string,"resolucion"?: string | null,"resuelto_por"?: string | null,"creado_en"?: string,"resuelto_en"?: string | null
                   }
                   Update: {
-                    "creado_en"?: string,"creado_por"?: string,"descripcion"?: string | null,"estado"?: Database["public"]['Enums']["estado_reclamo"],"id"?: string,"motivo"?: string,"pedido_id"?: string,"resolucion"?: string | null,"resuelto_en"?: string | null,"resuelto_por"?: string | null
+                    "id"?: string,"resena_id"?: string,"reportado_por"?: string,"motivo"?: string,"detalle"?: string | null,"estado"?: string,"resolucion"?: string | null,"resuelto_por"?: string | null,"creado_en"?: string,"resuelto_en"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "resenas_reportes_resena_id_fkey"
+      columns: ["resena_id"]
+isOneToOne: false
+      referencedRelation: "resenas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "resenas_reportes_reportado_por_fkey"
+      columns: ["reportado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "resenas_reportes_resuelto_por_fkey"
+      columns: ["resuelto_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reclamos_mensajes": {
+                  Row: {
+                    "id": string,"reclamo_id": string,"autor_id": string,"rol": string,"cuerpo": string,"fotos": (string)[],"creado_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"reclamo_id"?: string,"autor_id"?: string,"rol"?: string,"cuerpo"?: string,"fotos"?: (string)[],"creado_en"?: string
+                  }
+                  Update: {
+                    "id"?: string,"reclamo_id"?: string,"autor_id"?: string,"rol"?: string,"cuerpo"?: string,"fotos"?: (string)[],"creado_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reclamos_mensajes_reclamo_id_fkey"
+      columns: ["reclamo_id"]
+isOneToOne: false
+      referencedRelation: "reclamos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reclamos_mensajes_autor_id_fkey"
+      columns: ["autor_id"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reclamos": {
+                  Row: {
+                    "creado_en": string,"creado_por": string,"descripcion": string | null,"estado": Database["public"]['Enums']["estado_reclamo"],"id": string,"motivo": string,"pedido_id": string,"resolucion": string | null,"resuelto_en": string | null,"resuelto_por": string | null,"resultado": string | null,"fotos": (string)[],"tomado_por": string | null,"tomado_en": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"creado_por": string,"descripcion"?: string | null,"estado"?: Database["public"]['Enums']["estado_reclamo"],"id"?: string,"motivo": string,"pedido_id": string,"resolucion"?: string | null,"resuelto_en"?: string | null,"resuelto_por"?: string | null,"resultado"?: string | null,"fotos"?: (string)[],"tomado_por"?: string | null,"tomado_en"?: string | null
+                  }
+                  Update: {
+                    "creado_en"?: string,"creado_por"?: string,"descripcion"?: string | null,"estado"?: Database["public"]['Enums']["estado_reclamo"],"id"?: string,"motivo"?: string,"pedido_id"?: string,"resolucion"?: string | null,"resuelto_en"?: string | null,"resuelto_por"?: string | null,"resultado"?: string | null,"fotos"?: (string)[],"tomado_por"?: string | null,"tomado_en"?: string | null
                   }
                   Relationships: [
                     {
@@ -680,14 +738,14 @@ isOneToOne: false
                   ]
                 },"resenas": {
                   Row: {
-                    "calificacion": number,"cliente_id": string,"comentario": string | null,"creado_en": string,"id": string,"pedido_id": string,"profesional_id": string,"respuesta_pro": string | null,"visible": boolean
+                    "calificacion": number,"cliente_id": string,"comentario": string | null,"creado_en": string,"id": string,"pedido_id": string,"profesional_id": string,"respuesta_pro": string | null,"visible": boolean,"mostrar_nombre": boolean,"editada_en": string | null,"respuesta_en": string | null,"moderacion_motivo": string | null,"moderada_por": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "calificacion": number,"cliente_id": string,"comentario"?: string | null,"creado_en"?: string,"id"?: string,"pedido_id": string,"profesional_id": string,"respuesta_pro"?: string | null,"visible"?: boolean
+                    "calificacion": number,"cliente_id": string,"comentario"?: string | null,"creado_en"?: string,"id"?: string,"pedido_id": string,"profesional_id": string,"respuesta_pro"?: string | null,"visible"?: boolean,"mostrar_nombre"?: boolean,"editada_en"?: string | null,"respuesta_en"?: string | null,"moderacion_motivo"?: string | null,"moderada_por"?: string | null
                   }
                   Update: {
-                    "calificacion"?: number,"cliente_id"?: string,"comentario"?: string | null,"creado_en"?: string,"id"?: string,"pedido_id"?: string,"profesional_id"?: string,"respuesta_pro"?: string | null,"visible"?: boolean
+                    "calificacion"?: number,"cliente_id"?: string,"comentario"?: string | null,"creado_en"?: string,"id"?: string,"pedido_id"?: string,"profesional_id"?: string,"respuesta_pro"?: string | null,"visible"?: boolean,"mostrar_nombre"?: boolean,"editada_en"?: string | null,"respuesta_en"?: string | null,"moderacion_motivo"?: string | null,"moderada_por"?: string | null
                   }
                   Relationships: [
                     {
@@ -909,6 +967,46 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "categoria": string,"ciudad": string,"profesionales": number
             }[]
+                           },
+"fn_editar_resena":
+{ Args: { "p_resena": string,"p_calificacion": number,"p_comentario": string,"p_mostrar_nombre": boolean }; Returns: undefined
+                           },
+"fn_responder_resena":
+{ Args: { "p_resena": string,"p_texto": string }; Returns: undefined
+                           },
+"fn_denunciar_resena":
+{ Args: { "p_resena": string,"p_motivo": string,"p_detalle"?: string | null }; Returns: string
+                           },
+"fn_moderar_resena":
+{ Args: { "p_resena": string,"p_ocultar": boolean,"p_motivo"?: string | null }; Returns: undefined
+                           },
+"fn_resolver_denuncia":
+{ Args: { "p_reporte": string,"p_ocultar": boolean,"p_motivo": string }; Returns: undefined
+                           },
+"fn_alertas_resenas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cliente_id": string,"profesional_id": string,"nombre_profesional": string,"cantidad": number,"promedio": number
+            }[]
+                           },
+"fn_resenas_publicas":
+{ Args: { "p_slug": string,"p_limite"?: number,"p_offset"?: number }; Returns: {
+              "id": string,"calificacion": number,"comentario": string | null,"respuesta_pro": string | null,"creado_en": string,"servicio": string,"nombre_cliente": string | null,"total": number
+            }[]
+                           },
+"fn_resumen_resenas":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"fn_abrir_reclamo":
+{ Args: { "p_pedido": string,"p_motivo": string,"p_descripcion": string,"p_fotos"?: (string)[] }; Returns: string
+                           },
+"fn_responder_reclamo":
+{ Args: { "p_reclamo": string,"p_cuerpo": string,"p_fotos"?: (string)[] }; Returns: string
+                           },
+"fn_tomar_reclamo":
+{ Args: { "p_reclamo": string }; Returns: undefined
+                           },
+"fn_resolver_reclamo":
+{ Args: { "p_reclamo": string,"p_resultado": string,"p_resolucion": string }; Returns: undefined
                            },
 "fn_completar_pedido":
 { Args: { "p_pedido_id": string }; Returns: undefined

@@ -108,6 +108,7 @@ export default async function PanelProfesional({ searchParams }: { searchParams:
             <Link href="/pro/billetera/recargar" className="inline-flex h-12 items-center justify-center rounded-xl bg-marca px-5 font-semibold text-white hover:bg-marca-oscuro">Recargar saldo</Link>
             <Link href="/pro/billetera" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Ver movimientos</Link>
             <Link href="/pro/planes" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Planes</Link>
+            <Link href="/pro/resenas" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50" data-testid="ir-resenas">Mis reseñas</Link>
           </div>
           <p className="mt-3 text-xs text-slate-500">El saldo retenido es la comisión de trabajos aceptados que todavía no terminaron. Se cobra al completarse o se libera si se cancela.</p>
         </Tarjeta>

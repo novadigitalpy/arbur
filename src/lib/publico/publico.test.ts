@@ -36,7 +36,7 @@ describe("paleta", () => {
 describe("JSON-LD", () => {
   const base: PerfilPublico = {
     slug: "x", perfilId: "p", nombre: "Pedro", fotoPath: null, descripcion: null, anios: null, fundador: false, antecedentes: false, plan: null, calificacion: 0, resenasTotal: 0,
-    trabajos: 0, destacado: false, creadoEn: "2026-01-01", servicios: [], zonas: [], fotos: [], resenas: [],
+    trabajos: 0, destacado: false, creadoEn: "2026-01-01", servicios: [], zonas: [], fotos: [], resenas: [], distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
   };
   it("sin reseñas reales no publica aggregateRating", () => {
     expect(jsonLdProfesional(base)).not.toHaveProperty("aggregateRating");

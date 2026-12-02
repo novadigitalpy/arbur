@@ -26,14 +26,16 @@ export default async function PanelAdmin() {
     );
   }
 
-  const cuenta = async (tabla: "profesionales" | "recargas" | "verificaciones", columna: string, valor: string) => {
+  const cuenta = async (tabla: "profesionales" | "recargas" | "verificaciones" | "reclamos" | "resenas_reportes", columna: string, valor: string) => {
     const { count } = await supabase.from(tabla).select("*", { count: "exact", head: true }).eq(columna, valor);
     return count ?? 0;
   };
-  const [pros, recargas, docs] = await Promise.all([
+  const [pros, recargas, docs, reclamos, denuncias] = await Promise.all([
     cuenta("profesionales", "estado_verificacion", "pendiente"),
     cuenta("recargas", "estado", "pendiente"),
     cuenta("verificaciones", "estado", "pendiente"),
+    cuenta("reclamos", "estado", "abierto"),
+    cuenta("resenas_reportes", "estado", "abierto"),
   ]);
 
   return (
@@ -42,10 +44,12 @@ export default async function PanelAdmin() {
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <h1 className="text-2xl font-semibold text-slate-900">Administración</h1>
         <Tarjeta titulo="Pendientes de revisar">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <Dato etiqueta="Profesionales" valor={pros} />
             <Dato etiqueta="Documentos" valor={docs} />
             <Dato etiqueta="Recargas" valor={recargas} />
+            <Dato etiqueta="Reclamos" valor={reclamos} />
+            <Dato etiqueta="Denuncias" valor={denuncias} />
           </div>
         </Tarjeta>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -54,6 +58,8 @@ export default async function PanelAdmin() {
           <Link href="/admin/recargas" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Recargas</Link>
           <Link href="/admin/billeteras" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Billeteras</Link>
           <Link href="/admin/finanzas" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Finanzas</Link>
+          <Link href="/admin/reclamos" data-testid="ir-reclamos" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Reclamos</Link>
+          <Link href="/admin/resenas" data-testid="ir-resenas-admin" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Reseñas</Link>
           <Link href="/admin/planes" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Planes</Link>
           <Link href="/admin/comisiones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Comisiones</Link>
           <Link href="/admin/notificaciones" className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-800 hover:bg-slate-50">Avisos</Link>
