@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clavesEnMemoria, claveIdentificador, configIp, excedido, ipDe, leerTope, limitar, MAX_CLAVES, normalizarIp, registrarFallo, reiniciarLimites, topes, TOPES_POR_DEFECTO } from "./limite";
+import { clavesEnMemoria, claveIdentificador, configIp, excedido, ipDe, leerTope, limitar, LOTE_EXPULSION, MAX_CLAVES, normalizarIp, registrarFallo, reiniciarLimites, topes, TOPES_POR_DEFECTO } from "./limite";
 
 const h = (o: Record<string, string>) => ({ get: (n: string) => o[n.toLowerCase()] ?? null });
 
@@ -155,6 +155,64 @@ describe("memoria acotada del limitador", () => {
     limitar("castigada", tope, 30_000);                         // insiste: pasa al final
     for (let i = 0; i < 100; i++) limitar(`z${i}`, tope, 40_000 + i);
     expect(limitar("castigada", tope, 50_000).permitido).toBe(false);
+  });
+  // --- Expulsión por LOTES (LOTE_EXPULSION claves de una vez). "Presente" se consulta con `excedido` (max 1), que NO cuenta ni cambia el orden de uso.
+  const presente = (clave: string, ahora: number) => !excedido(clave, { max: 1, ventanaMs: 60_000 }, ahora).permitido;
+  it("lote: tras CADA llamada el mapa visible no pasa de MAX_CLAVES (el pico interno de 10.001 dentro de guardar() no es observable) y, una vez lleno, no baja de MAX_CLAVES - LOTE + 1", () => {
+    let maximo = 0, minimoConMapaLleno = Infinity, lleno = false;
+    for (let i = 0; i < MAX_CLAVES * 2 + 257; i++) {
+      limitar(`flujo${i}`, tope, i);
+      const n = clavesEnMemoria();
+      if (n > maximo) maximo = n;
+      if (n >= MAX_CLAVES) lleno = true;
+      if (lleno && n < minimoConMapaLleno) minimoConMapaLleno = n;
+    }
+    expect(maximo).toBe(MAX_CLAVES);
+    expect(minimoConMapaLleno).toBe(MAX_CLAVES - LOTE_EXPULSION + 1);   // ≈ 9.900: documentado en limite.ts
+  });
+  it("lote: expulsa EXACTAMENTE las LOTE más antiguas en orden de uso; la usada recientemente y la recién llegada se conservan", () => {
+    for (let i = 0; i < MAX_CLAVES; i++) limitar(`k${i}`, tope, 0);
+    limitar("k0", tope, 1);                                   // k0 era la más antigua, pero se usa ahora: pasa al final
+    expect(clavesEnMemoria()).toBe(MAX_CLAVES);
+    limitar("nueva", tope, 1);                                // supera el tope: se expulsa un lote
+    expect(clavesEnMemoria()).toBe(MAX_CLAVES - LOTE_EXPULSION + 1);
+    for (let i = 1; i <= LOTE_EXPULSION; i++) expect(presente(`k${i}`, 2)).toBe(false);   // k1..k100: las 100 más antiguas, expulsadas
+    expect(presente("k0", 2)).toBe(true);                     // la que se usó recién NO se expulsó aunque fue la primera en entrar
+    expect(presente(`k${LOTE_EXPULSION + 1}`, 2)).toBe(true); // la siguiente a las expulsadas se conserva (no se expulsó de más)
+    expect(presente(`k${MAX_CLAVES - 1}`, 2)).toBe(true);
+    expect(presente("nueva", 2)).toBe(true);
+  });
+  it("lote: los contadores de las claves conservadas siguen intactos (ventana y tope), y las expulsadas empiezan de cero", () => {
+    const t = { max: 2, ventanaMs: 60_000 };
+    limitar("sigue", t, 0); limitar("sigue", t, 1);           // 2 de 2: agotada
+    for (let i = 0; i < MAX_CLAVES - 1; i++) limitar(`r${i}`, t, 2 + i % 50);
+    limitar("sigue", t, 100);                                 // bloqueada e insiste: pasa al final
+    limitar("detonante", t, 100);                             // supera el tope: se expulsa el lote (las r0..r99)
+    expect(limitar("sigue", t, 101).permitido).toBe(false);   // conserva sus 2 golpes dentro de la ventana
+    expect(limitar("sigue", t, 60_001).permitido).toBe(true); // y la ventana sigue deslizándose (los de 0 y 1 ya vencieron)
+    expect(limitar("r0", t, 102).permitido).toBe(true);       // expulsada: vuelve a empezar de cero
+    expect(limitar("r0", t, 103).permitido).toBe(true);
+    expect(limitar("r0", t, 104).permitido).toBe(false);      // y desde cero se cuenta normal (tope 2)
+  });
+  it("lote: el registro de fallos también cuenta como uso reciente y no pierde sus fallos al expulsarse el lote", () => {
+    const t = { max: 3, ventanaMs: 60_000 };
+    registrarFallo("fallida", t, 0); registrarFallo("fallida", t, 1);
+    for (let i = 0; i < MAX_CLAVES - 1; i++) registrarFallo(`otra${i}`, t, 2);
+    registrarFallo("fallida", t, 3);                          // tercer fallo: pasa al final y agota el tope
+    limitar("detonante", t, 4);                               // supera el tope: se expulsa el lote (las otra0..otra99)
+    expect(excedido("fallida", t, 5).permitido).toBe(false);  // sigue bloqueada, con sus 3 fallos
+    expect(presente("otra0", 5)).toBe(false);                 // la expulsada ya no está (sus fallos se olvidaron)
+    expect(presente(`otra${LOTE_EXPULSION - 1}`, 5)).toBe(false);          // última del lote expulsado
+    expect(presente(`otra${LOTE_EXPULSION}`, 5)).toBe(true);               // primera que se conserva: su fallo sigue anotado
+  });
+  it("excedido() es de SOLO LECTURA: no crea entradas ni cambia el orden de uso (consultar no infla la memoria ni 'renueva' una clave)", () => {
+    for (let i = 0; i < 50_000; i++) excedido(`inexistente${i}`, tope, i);
+    expect(clavesEnMemoria()).toBe(0);                          // consultar claves que no existen no crea nada
+    for (let i = 0; i < MAX_CLAVES; i++) limitar(`k${i}`, tope, 0);
+    excedido("k0", tope, 1);                                    // consulta sobre la MÁS antigua: no debe moverla al final
+    limitar("nueva", tope, 1);                                  // supera el tope: se expulsa el lote
+    expect(presente("k0", 2)).toBe(false);                      // k0 seguía siendo la más antigua: se fue con el lote (limitación documentada en SEGURIDAD.md)
+    expect(clavesEnMemoria()).toBe(MAX_CLAVES - LOTE_EXPULSION + 1);
   });
   it("bajo carga: cientos de miles de peticiones con claves aleatorias terminan rápido y con memoria acotada (sin recorrer el mapa)", () => {
     const t0 = performance.now();

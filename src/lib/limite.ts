@@ -72,19 +72,37 @@ const registros = new Map<string, number[]>();
 /**
  * Tope DURO de claves en memoria. Las claves pueden ser controladas por quien ataca (correos distintos, IPs distintas), así que el mapa no puede
  * crecer sin límite. Estrategia: el Map conserva el orden de inserción; cada vez que se usa una clave se la mueve al final (el más reciente), y al
- * superar el tope se expulsa desde el principio (la menos usada recientemente). Cada expulsión es O(1): nunca se recorre todo el mapa por petición.
+ * superar el tope se expulsa desde el principio (la menos usada recientemente). Nunca se recorre todo el mapa por petición.
+ *
+ * EXPULSIÓN POR LOTES. Expulsar de a UNA clave por petición NO es barato en V8: borrar siempre desde el principio de un Map deja entradas borradas
+ * que `keys().next()` tiene que saltar cada vez (medido: ~40 µs por petición con el mapa lleno, frente a ~2 µs por lotes). Por eso, al superar el tope
+ * se expulsan de una vez las LOTE_EXPULSION claves menos usadas, recorriéndolas con UN solo iterador (cada entrada se visita una sola vez).
+ * Consecuencias, a propósito:
+ *  - ESTADO TRANSITORIO: dentro de guardar(), entre el `set` y la expulsión, el mapa tiene hasta MAX_CLAVES + 1 = 10.001 entradas. Nadie puede
+ *    observarlo: guardar() es síncrona (sin await ni callbacks), `registros` es privado del módulo y JavaScript corre un solo hilo por instancia,
+ *    así que cualquier otra función o `clavesEnMemoria()` solo ve estados entre 9.901 y MAX_CLAVES (una vez lleno). Si una falla de memoria
+ *    interrumpiera justo esa operación, la siguiente inserción lo corrige sola.
+ *  - Tras una expulsión el mapa queda en MAX_CLAVES - LOTE_EXPULSION + 1 = 9.901 entradas (≈ 9.900) y vuelve a llenarse hasta MAX_CLAVES.
+ *    Es decir, bajo inundación se "olvidan" hasta 99 contadores más que expulsando de a uno: es el precio de un costo amortizado bajo.
+ *  - Se expulsan siempre las más antiguas en orden de uso; la clave recién guardada está al final y jamás entra en el lote.
  * Costo conocido: quien inunde con más de MAX_CLAVES claves nuevas puede expulsar contadores ajenos (el límite se "olvida"). Es la contrapartida de
  * acotar la memoria sin almacén compartido; el límite global y por persona real vive en la base / Supabase Auth / Firewall (docs/SEGURIDAD.md §4).
  */
 export const MAX_CLAVES = 10_000;
+/** Cuántas claves (las menos usadas recientemente) se expulsan de una vez al superar MAX_CLAVES. Debe ser menor que MAX_CLAVES. */
+export const LOTE_EXPULSION = 100;
 
 function guardar(clave: string, golpes: number[]): void {
   registros.delete(clave);                 // mover al final = "usada más recientemente"
   registros.set(clave, golpes);
-  while (registros.size > MAX_CLAVES) {
-    const masAntigua = registros.keys().next();
-    if (masAntigua.done) break;
-    registros.delete(masAntigua.value);
+  if (registros.size > MAX_CLAVES) {
+    // Un solo iterador: avanza una vez por el principio del Map (las más antiguas) y no vuelve a saltar entradas ya borradas.
+    // Se limita a size - 1 por si algún día LOTE_EXPULSION fuera >= MAX_CLAVES: la clave recién guardada nunca se expulsa.
+    let quitar = Math.min(LOTE_EXPULSION, registros.size - 1);
+    for (const masAntigua of registros.keys()) {
+      if (quitar-- <= 0) break;
+      registros.delete(masAntigua);        // borrar la entrada actual durante la iteración es seguro en un Map
+    }
   }
 }
 
@@ -101,7 +119,13 @@ export function limitar(clave: string, tope: Tope, ahora: number = new Date().ge
   return { permitido: true, reintentarEnSeg: 0 };
 }
 
-/** ¿Está agotado el tope? NO cuenta nada. Se usa para límites que solo cuentan fallos (ver `registrarFallo`). */
+/**
+ * ¿Está agotado el tope? NO cuenta nada. Se usa para límites que solo cuentan fallos (ver `registrarFallo`).
+ * Es de SOLO LECTURA a propósito: no crea entradas (consultar claves inexistentes no puede inflar la memoria) ni cambia el orden de uso.
+ * Limitación conocida: como no refresca, una clave bloqueada que solo recibe consultas puede ser expulsada por una inundación de ~MAX_CLAVES
+ * claves nuevas, y entonces su contador de fallos vuelve a cero. Refrescar al consultar NO lo evita ante una inundación deliberada (el atacante
+ * no consulta mientras inunda), vuelve ~7 veces más lenta cada consulta y convierte lecturas en escrituras. Ver docs/SEGURIDAD.md.
+ */
 export function excedido(clave: string, tope: Tope, ahora: number = new Date().getTime()): Resultado {
   const desde = ahora - tope.ventanaMs;
   const golpes = (registros.get(clave) ?? []).filter((t) => t > desde);
