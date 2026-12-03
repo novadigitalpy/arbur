@@ -8,6 +8,7 @@ paso() { echo; echo "=== $1"; }
 corre() { if ! "$@"; then echo "FALLÓ: $*"; fallos=$((fallos + 1)); fi; }
 
 paso "Pruebas de base de datos (Postgres local)";  corre bash supabase/tests/run.sh >/tmp/regresion-sql.log 2>&1 && tail -1 /tmp/regresion-sql.log
+paso "Kit de ensayo local (migraciones atómicas + verificación)";  corre bash scripts/ensayo/ensayar.sh --local >/tmp/regresion-ensayo.log 2>&1 && tail -1 /tmp/regresion-ensayo.log; corre bash scripts/ensayo/prueba-atomicidad.sh >/tmp/regresion-atom.log 2>&1 && tail -1 /tmp/regresion-atom.log
 paso "Tipos, lint y pruebas unitarias";            corre npm run -s typecheck; corre npm run -s lint; corre npm test --silent
 paso "Build de producción";                        corre npm run -s build
 echo "Levantá el servidor (npm run start -- -p 3100, con las variables de push) y presioná Enter para correr los E2E…"; read -r _

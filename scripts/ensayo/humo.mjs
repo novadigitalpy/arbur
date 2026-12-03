@@ -26,5 +26,20 @@ for (const f of ["fn_dashboard", "fn_buscar_usuarios", "fn_verificar_ledger", "f
 }
 const ins = await c.from("pedidos").insert({ descripcion: "intento anónimo de humo" });
 chk(!!ins.error, "anónimo no crea pedidos");
+// Configuración de Auth (pública, sin claves): lo que debe estar activo antes de abrir
+const aj = await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: KEY } }).then((r) => r.json()).catch(() => ({}));
+if (process.env.EXPECT_GOOGLE !== "0") chk(aj.external?.google === true, "Auth: Google habilitado (EXPECT_GOOGLE=0 si todavía no se configura)");
+chk(aj.external?.email === true, "Auth: ingreso por correo habilitado");
+chk(aj.disable_signup === false, "Auth: el registro de usuarios está permitido");
+chk(aj.mailer_autoconfirm === false, "Auth: el correo debe confirmarse (autoconfirm apagado)");
+// Storage: los buckets públicos existen y los privados NO se sirven por URL pública
+for (const b of ["avatares", "trabajos"]) {
+  const r = await fetch(`${URL}/storage/v1/object/public/${b}/__no_existe__.png`); const t = await r.text();
+  chk(r.status !== 200 && !/Bucket not found/i.test(t), `Storage: el bucket público "${b}" existe`);
+}
+for (const b of ["verificaciones", "comprobantes", "pedidos-adjuntos", "reclamos"]) {
+  const r = await fetch(`${URL}/storage/v1/object/public/${b}/__no_existe__.png`);
+  chk(r.status !== 200, `Storage: el bucket privado "${b}" no se sirve por URL pública`);
+}
 console.log(fallos ? `\nHUMO CON ${fallos} FALLO(S)` : "\nHUMO OK");
 process.exit(fallos ? 1 : 0);

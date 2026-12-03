@@ -58,7 +58,6 @@ async function sesion(email, conSesion) {
 const txt = (p) => p.locator("body").innerText();
 const esperaTxt = (p, re, t = 20000) => p.waitForFunction((s) => new RegExp(s, "i").test(document.body.innerText), re.source, { timeout: t });
 const sinScrollX = async (p, n) => chk(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sin scroll horizontal: ${n}`);
-const gs = (n) => n.toLocaleString("es-PY");
 
 
 const adm = await adminApi();

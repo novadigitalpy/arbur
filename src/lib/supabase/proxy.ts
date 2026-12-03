@@ -2,7 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
-const RUTAS_PRIVADAS = ["/cliente", "/pro", "/admin", "/cuenta", "/seguridad"];
+export const RUTAS_PRIVADAS = ["/cliente", "/pro", "/admin", "/cuenta", "/seguridad", "/notificaciones"];
+
+/** ¿La ruta exige sesión? (coincidencia exacta o por prefijo con "/", para que "/profesional" no cuente como "/pro"). */
+export function esRutaPrivada(pathname: string): boolean {
+  return RUTAS_PRIVADAS.some((r) => pathname === r || pathname.startsWith(r + "/"));
+}
 
 /**
  * Refresca la sesión en cada request y redirige a /login si falta.
@@ -32,7 +37,7 @@ export async function actualizarSesion(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const esPrivada = RUTAS_PRIVADAS.some((r) => pathname === r || pathname.startsWith(r + "/"));
+  const esPrivada = esRutaPrivada(pathname);
   if (!user && esPrivada) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

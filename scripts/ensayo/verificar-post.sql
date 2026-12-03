@@ -48,5 +48,30 @@ select pg_temp.chk((select count(*) from pg_trigger where tgrelid = 'auth.users'
   and not exists (select 1 from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal and tgname = 'on_auth_user_created'), 'alta de usuarios: solo el trigger nuevo (el del esquema anterior ya no corre)');
 select pg_temp.chk(not has_function_privilege('authenticated', 'public.handle_new_user()', 'EXECUTE') , 'la función vieja de alta no es ejecutable por la API') ;
 
+
+-- Cierre del esquema anterior (C1–C5 / H2): si las tablas viejas existen, nadie de la API puede tocarlas y todas tienen RLS
+select pg_temp.chk(not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'v') and c.relname in ('profiles','professionals','professional_profiles','professional_services','services','categories','service_requests','reviews','professional_photos','professional_profiles_public')
+    and (has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE') or has_table_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,DELETE'))),
+  'esquema anterior cerrado: anon y authenticated sin permisos (C1–C5)');
+-- Permisos POR COLUMNA: has_table_privilege no los ve (un GRANT SELECT(columna) deja leer esa columna aunque la tabla figure cerrada).
+-- has_any_column_privilege es verdadero si hay permiso a nivel de tabla O de alguna columna. Se cubren también las vistas.
+select pg_temp.chk(not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'v') and c.relname in ('profiles','professionals','professional_profiles','professional_services','services','categories','service_requests','reviews','professional_photos','professional_profiles_public')
+    and (has_any_column_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES') or has_any_column_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))),
+  'esquema anterior cerrado también por columna: ningún permiso de columna para anon/authenticated (C1–C5)');
+select pg_temp.chk(not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity and c.relname in ('profiles','professionals','professional_profiles','professional_services','services','categories','service_requests','reviews','professional_photos')),
+  'esquema anterior con RLS activo');
+-- Storage
+select pg_temp.chk((select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects') >= 13, 'políticas de Storage presentes (' || (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects') || ')');
+select pg_temp.chk((select count(*) from storage.buckets where id in ('avatares','trabajos','pedidos-adjuntos','verificaciones','comprobantes','reclamos') and file_size_limit is not null and allowed_mime_types is not null) = 6, 'los 6 buckets tienen límite de tamaño y tipos permitidos');
+-- Operación y límites
+select pg_temp.chk(to_regprocedure('private.ejecutar_chequeos()') is not null and (select valor::text from public.configuracion where clave = 'alertas_sistema_activas') = 'true', 'chequeos del sistema presentes y con alertas activas');
+select pg_temp.chk((select valor::text from public.configuracion where clave = 'min_profesionales_oleada') = '5', 'mínimo de profesionales por oleada = 5');
+select pg_temp.chk((select prosrc from pg_proc where proname = 'fn_validar_invitacion' and pronamespace = 'public'::regnamespace) ~ 'dentro_del_tope', 'la validación pública de invitaciones tiene tope global');
+select pg_temp.chk((select prosrc from pg_proc where proname = 'verificar_despachador' and pronamespace = 'private'::regnamespace) !~ 'pg_sleep', 'el verificador del despachador no retiene conexiones');
+select pg_temp.chk(not has_table_privilege('anon', 'public.admin_codigos_respaldo', 'SELECT') and not has_table_privilege('authenticated', 'public.admin_codigos_respaldo', 'SELECT'), 'los códigos de respaldo MFA no son legibles por la API');
+
 select case when ok then 'ok   - ' else 'FALLO - ' end || texto as resultado from _r order by ok, texto;
 do $$ begin if exists (select 1 from _r where not ok) then raise exception 'VERIFICACIÓN POSTERIOR CON FALLOS (ver arriba)'; end if; end $$;

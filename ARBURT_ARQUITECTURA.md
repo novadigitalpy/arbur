@@ -1,3 +1,7 @@
+> 📌 **PLANO ORIGINAL (29/11/2026) — vigente como VISIÓN, no como estado.** Lo que está construido, cómo se opera y qué diverge del plano
+> (p. ej. Sentry → registro propio de errores; avisos por WhatsApp → enlaces `wa.me`; §13 describe el Supabase de producción *anterior* a M1)
+> está en [`docs/GUIA_MAESTRA.md`](docs/GUIA_MAESTRA.md). Ante cualquier diferencia, **manda la guía maestra**.
+
 # ARBURT SERVICIOS — PLANO DE ARQUITECTURA (para Claude Code)
 
 Versión 1.0 · 29/11/2026 · Dueño del proyecto: Dave (Arburt, agencia de empleo familiar, Paraguay)

@@ -10,8 +10,8 @@ export function createClient() {
 }
 
 /**
- * Cliente SIN tipos, solo para las pantallas del esquema anterior (/professional/*, /[id]) que se
- * rehacen en M3. No usar en código nuevo: usar `createClient()` con tipos.
+ * Cliente SIN tipos, solo para las pantallas del esquema anterior (/professional/*) que se
+ * rehacen en M3. (/[id] NO lo usa: lee la tabla nueva `profesionales` con el cliente público.) No usar en código nuevo: usar `createClient()` con tipos.
  */
 export function createClientLegacy() {
   return createBrowserClient(

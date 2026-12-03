@@ -16,6 +16,9 @@ datos reales de cobro (`/admin/cuentas`) · RUC y facturación (pendiente) · re
 | `DESPACHADOR_SECRETO` y `CRON_SECRET` | el **mismo** valor (≥ 32 caracteres) |
 | `RESEND_API_KEY`, `EMAIL_REMITENTE` | de Resend |
 | `ERROR_WEBHOOK_URL` | opcional (Slack/Discord) |
+| `IP_CONFIANZA` (`ninguno` por defecto · `saltos` · `cabecera` · `cloudflare`) y, según el modo, `IP_SALTOS_PROXY`, `IP_CABECERA_CONFIABLE`, `CLOUDFLARE_SECRETO` | cómo se obtiene la IP del cliente para los topes por IP. **Sin declararlo no hay tope por IP** (sí por correo/usuario). Procedimiento de verificación en `docs/SEGURIDAD.md` §4 |
+| `LIMITE_LOGIN`, `LIMITE_LOGIN_EMAIL`, `LIMITE_REGISTRO`, `LIMITE_RECUPERAR`, `LIMITE_RECUPERAR_EMAIL`, `LIMITE_GOOGLE`, `LIMITE_INTERES`, `LIMITE_EXPORTAR`, `LIMITE_DESPACHADOR`, `LIMITE_SALUD` | opcionales, formato `max/segundos` (p. ej. `60/600`); inválidos se ignoran y se usa el valor por defecto |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | opcionales: activan el CAPTCHA en registro y recuperación. **Es *fail-open*** (si Cloudflare falla, deja pasar) y no reemplaza a Supabase Auth ni al Firewall (ver `docs/SEGURIDAD.md` §7: el widget no se probó en navegador) |
 Nunca: `service_role` en el front ni en `NEXT_PUBLIC_*`. La app no la usa.
 La guarda `scripts/verificar-entorno.mjs` impide correr dev/build/start locales contra producción.
 
@@ -24,7 +27,7 @@ La guarda `scripts/verificar-entorno.mjs` impide correr dev/build/start locales 
 1. Respaldo completo de producción (ver `RESPALDOS.md`) y comprobar que se puede abrir.
 2. Crear un proyecto Supabase **temporal** y restaurar ahí la copia.
 3. Aplicar en orden `supabase/migrations/*.sql` (M1 → M9) al temporal. Anotar tiempos y cualquier error.
-4. Correr `scripts/ensayo/ensayar.sh "$TEMP_URL"` (migraciones + datos x2 + 22 controles), `scripts/ensayo/humo.mjs`, `scripts/carga/carga.mjs` y la revisión de advisors.
+4. Correr `scripts/ensayo/ensayar.sh "$TEMP_URL"` (migraciones + datos x2 + 32 controles), `scripts/ensayo/humo.mjs`, `scripts/carga/carga.mjs` y la revisión de advisors.
 5. Verificar datos migrados: conteos por tabla antes y después, `select * from fn_verificar_ledger()` vacío, un login real de cada rol.
 6. Si algo falla: corregir la migración, **repetir desde el paso 2**. Recién con el ensayo limpio se agenda producción.
 
@@ -41,6 +44,10 @@ La guarda `scripts/verificar-entorno.mjs` impide correr dev/build/start locales 
 - **Antes de abrir al público:** restaurar el respaldo final (Supabase → Backups) y repetir.
 - **Después de abrir:** no se restaura sobre datos nuevos. Se corrige hacia adelante con una migración nueva; para dinero se usa solo `fn_ajuste_admin` / `fn_reembolso` (nunca SQL directo al libro).
 - La app es versionada en Vercel: "Promote to Production" sobre el despliegue anterior vuelve el código en segundos.
+
+## 4b. Antes de aplicar las migraciones a producción
+- La migración **M10** quita todo permiso a la API sobre las tablas del esquema anterior (cierra C1–C5/H2). Las pantallas viejas `/professional/*` dejan de funcionar; `/[id]` sigue (usa la tabla nueva `profesionales`). **Requiere decisión de Dave.**
+- Revisar `docs/SEGURIDAD.md` §7 (Auth: SMTP propio, redirect URLs; Vercel: rate limiting).
 
 ## 5. Programadores (cron)
 | Qué | Dónde | Frecuencia |

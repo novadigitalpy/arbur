@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Aviso, Boton, Campo } from "@/components/ui/campos";
+import { CampoCaptcha } from "./CampoCaptcha";
 import {
   cambiarPassword,
   iniciarSesion,
@@ -63,6 +64,7 @@ export function FormularioRegistro({ tipoInicial, refCodigo }: { tipoInicial: "c
       <Campo etiqueta="Celular (WhatsApp)" name="telefono" type="tel" inputMode="tel" autoComplete="tel" placeholder="0981 123 456" defaultValue={estado?.valores?.telefono} errores={estado?.campos?.telefono} required />
       <Campo etiqueta="Correo" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={estado?.valores?.email} errores={estado?.campos?.email} required />
       <Campo etiqueta="Contraseña (mínimo 8 caracteres)" name="password" type="password" autoComplete="new-password" errores={estado?.campos?.password} required />
+      <CampoCaptcha />
       <Boton type="submit" disabled={pendiente}>{pendiente ? "Creando tu cuenta…" : "Crear mi cuenta"}</Boton>
       <p className="text-center text-xs text-slate-500">
         Al crear tu cuenta aceptás los términos del servicio. Arburt conecta clientes con profesionales; no emplea a los profesionales.
@@ -77,6 +79,7 @@ export function FormularioRecuperar() {
     <form action={accion} className="space-y-4" noValidate>
       <Mensajes estado={estado} />
       <Campo etiqueta="Correo" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={estado?.valores?.email} errores={estado?.campos?.email} required />
+      <CampoCaptcha />
       <Boton type="submit" disabled={pendiente}>{pendiente ? "Enviando…" : "Enviar enlace"}</Boton>
     </form>
   );

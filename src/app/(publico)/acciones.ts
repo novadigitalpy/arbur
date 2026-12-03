@@ -4,6 +4,8 @@ import { createClientePublico } from "@/lib/supabase/publico";
 import { obtenerCategorias, obtenerCiudades } from "@/lib/publico/datos";
 import { interesSchema } from "@/lib/validacion/interes";
 import { erroresDeCampos } from "@/lib/validacion/comunes";
+import { MENSAJE_DEMASIADOS_INTENTOS, topePorIp } from "@/lib/limite-peticion";
+import { topes } from "@/lib/limite";
 
 export type EstadoInteres = { error?: string; exito?: string; campos?: Record<string, string[] | undefined> } | undefined;
 
@@ -20,6 +22,7 @@ export async function registrarInteres(_: EstadoInteres, fd: FormData): Promise<
     consentimiento: fd.get("consentimiento") === "on" ? true : false,
   });
   if (!parsed.success) return { campos: erroresDeCampos(parsed.error) };
+  if (!(await topePorIp("interes", topes().interes)).permitido) return { error: MENSAJE_DEMASIADOS_INTENTOS };
 
   const [ciudades, categorias] = await Promise.all([obtenerCiudades(), obtenerCategorias()]);
   const ciudad = ciudades.find((c) => c.slug === parsed.data.ciudad);

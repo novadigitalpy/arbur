@@ -7,13 +7,18 @@ Marketplace que conecta clientes con profesionales verificados. Cobra comisión 
 
 ## Estado por módulo
 
+Estado real y detallado en [`docs/GUIA_MAESTRA.md`](docs/GUIA_MAESTRA.md). Resumen (03/12/2026):
+
 | Módulo | Estado |
 |---|---|
-| M0 Auditoría | ✅ |
-| M1 Fundaciones (esquema, RLS, ledger, auth, tests) | ✅ construido y probado en local · **pendiente de aplicar a producción** |
-| M2 Sitio público y SEO | ⏳ |
-| M3 Cuentas y onboarding (verificación) | ⏳ (las pantallas `/professional/*` actuales son del esquema anterior) |
-| M4–M9 | ⏳ |
+| M0 Auditoría · M1 Fundaciones (esquema, RLS, ledger, auth) | ✅ construido y probado (local + arbur-dev) |
+| M2 Sitio público y SEO · M3 Cuentas y onboarding · M4 Pedidos y cotizaciones | ✅ |
+| M5 Chat y avisos · M6 Billetera, comisiones y planes | ✅ (push y correo **sin probar con terceros reales**) |
+| M7 Reseñas y reclamos · M8 Panel de administración · M9 Operación | ✅ |
+| Etapa 1 (cierre de brechas: seguridad, kit de ensayo, sesiones, docs) | ✅ hecha en local, **sin commit** (pendiente de revisión) |
+| Producción | ⛔ **sin migrar ni verificar**. Requiere ensayo general (`docs/ENSAYO.md`) y autorización |
+
+> La rama de trabajo es `claude/wizardly-franklin-ljz91m`; `main` todavía no contiene M1–M9.
 
 ## Cómo correrlo
 
@@ -32,7 +37,7 @@ Todo el desarrollo y las pruebas con Auth real van contra **arbur-dev** (proyect
 | | arbur-dev |
 |---|---|
 | Ref / URL | `jybuyqhahtyqehlzwbnj` · `https://jybuyqhahtyqehlzwbnj.supabase.co` |
-| Esquema | las 12 migraciones de `supabase/migrations/` (aplicadas con `apply_migration`) |
+| Esquema | las migraciones de `supabase/migrations/` (hoy 23; la M10 todavía **no** está aplicada en dev). Ojo: el texto aplicado en dev no es idéntico byte a byte al de los archivos (ver `docs/GUIA_MAESTRA.md` §8) |
 | Usuarios de prueba | `supabase/seed_dev.sql` (contraseña y lista en `.env.dev-users.local`, fuera de Git) |
 
 ```bash
@@ -151,5 +156,12 @@ La clave `service_role` nunca va al navegador ni al repositorio.
 - **Pruebas:** `supabase/tests/13_operacion.sql` y `scripts/e2e-operacion-dev.mjs`.
 
 ### Ensayo general (preparado)
-`docs/ENSAYO.md` guía, paso a paso, el respaldo de producción, el proyecto temporal y la restauración. Herramientas: `scripts/ensayo/ensayar.sh` (`--local` para la réplica local; con una cadena de conexión para el temporal; `--produccion` solo en la ventana, con `I_HAVE_BACKUP=si` y confirmación escrita), `preflight-produccion.sql` (solo lectura), `verificar-post.sql` (22 controles) y `humo.mjs` (lecturas públicas y permisos). La corrida local sobre la réplica del esquema anterior da: 22 migraciones + datos (2 veces) + 22 controles → OK.
+`docs/ENSAYO.md` guía, paso a paso, el respaldo de producción, el proyecto temporal y la restauración. Herramientas: `scripts/ensayo/ensayar.sh` (`--local` para la réplica local; con una cadena de conexión para el temporal; `--produccion` solo en la ventana, con `I_HAVE_BACKUP=si` y confirmación escrita), `preflight-produccion.sql` (solo lectura), `verificar-post.sql` (32 controles) y `humo.mjs` (lecturas públicas y permisos). La corrida local sobre la réplica del esquema anterior da: 23 migraciones + datos (2 veces) + 32 controles → OK.
+
+## Etapa 1 · Cierre de brechas (03/12/2026, local, sin commit)
+- **Seguridad:** migración `M10` (cierra C1–C5/H2 del esquema anterior sin borrar datos; tope global a `fn_validar_invitacion`; sin `pg_sleep` en el despachador), test automático de **todas** las funciones `SECURITY DEFINER` (`14_definer_guardas.sql`), topes configurables (por IP solo con `IP_CONFIANZA` verificada; por correo/usuario siempre; **no sustituyen** a los límites de Supabase Auth), contraseña filtrada (HIBP), CAPTCHA opcional (*fail-open*: no es protección garantizada), CSP condicionada. Detalle y límites: [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
+- **Sesiones:** "Salir" cierra solo este dispositivo; cambiar la contraseña cierra las otras sesiones; "Cerrar sesión en todos los dispositivos" en `/seguridad`.
+- **Kit de ensayo:** migraciones atómicas por archivo, guarda de base ya migrada, trigger legado, controles de Storage/Auth/legado (`docs/ENSAYO.md`).
+- **Pruebas nuevas:** `auth.acciones.test.ts` (registro, login, recuperación, contraseña), `salir/route.test.ts`, `limite`, `captcha`, `password-filtrada`, `csp`, `proxy`, SQL `05_legacy` (C1–C5, incluidos permisos por columna con control negativo) y `14_definer_guardas`. `scripts/e2e-auth-dev.mjs` está escrito pero **no se ejecutó** (escribe en dev).
+- **Documentación:** [`docs/GUIA_MAESTRA.md`](docs/GUIA_MAESTRA.md) (vigente), handoff viejo archivado, banners en `CLAUDE.md` y `ARBURT_ARQUITECTURA.md`.
 

@@ -10,7 +10,7 @@ export const options = {
 const BASE = __ENV.BASE || "http://localhost:3100";
 const RUTAS = ["/", "/servicios", "/como-funciona", "/api/salud"];
 
-export default function () {
+export default function escenario() {
   const r = http.get(BASE + RUTAS[Math.floor(Math.random() * RUTAS.length)]);
   check(r, { "sin 5xx": (x) => x.status < 500 });
   sleep(0.2 + Math.random() * 0.4);

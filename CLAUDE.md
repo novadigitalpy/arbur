@@ -1,4 +1,11 @@
 # ============================================================
+# ⚠️ ETAPA 1 (03/12/2026): LA GUÍA VIGENTE ES docs/GUIA_MAESTRA.md
+# Este archivo es de instrucciones de trabajo y CONTIENE TEXTO OBSOLETO: las secciones 3 (stack: Next 14), 6, 9, 20 y 36 describen el esquema
+# anterior a M1 (tablas en inglés, fases viejas) y NO deben usarse como guía. Siguen vigentes las reglas de método (secciones 4, 5, 10, 26, 31–35, 39)
+# y la actualización M1 de abajo. Ante una diferencia, manda docs/GUIA_MAESTRA.md.
+# ============================================================
+
+# ============================================================
 # ACTUALIZACIÓN M1 (29/11/2026) — LEE ESTO PRIMERO
 # ============================================================
 # Este archivo se escribió antes de adoptar el plano ARBURT_ARQUITECTURA.md. Donde haya

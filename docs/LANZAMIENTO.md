@@ -9,6 +9,16 @@
 - [ ] Ensayo general de migración limpio y **restauración de respaldo probada** (`RESPALDOS.md`).
 - [ ] `/api/salud` monitoreado; alertas llegan a una persona real (prueba: apagar algo y ver el aviso).
 - [ ] MFA de todos los administradores activo + códigos de respaldo guardados.
+**Abuso y límites (la app NO debe presentarse como protegida hasta que todo esto esté configurado Y verificado)**
+- [ ] **`IP_CONFIANZA`** definido según el despliegue real (`saltos`, `cabecera` o `cloudflare`; ver `docs/SEGURIDAD.md` §4). Con el valor por defecto (`ninguno`) **no hay tope por IP** en registro, Google, interesados ni salud.
+- [ ] **Proxy y confianza de IP verificados** en un despliegue de prueba: petición con `x-forwarded-for`/`x-real-ip` falsos propios → comprobar en un log temporal que la IP real aparece donde el modo la lee y que el valor falso no puede ocuparla (modo `cabecera`: se usa el último valor). Anotar fecha y resultado.
+- [ ] **Variables `LIMITE_*`** revisadas (`LIMITE_LOGIN`, `LIMITE_LOGIN_EMAIL`, `LIMITE_REGISTRO`, `LIMITE_RECUPERAR`, `LIMITE_RECUPERAR_EMAIL`, `LIMITE_GOOGLE`, `LIMITE_INTERES`, `LIMITE_EXPORTAR`, `LIMITE_DESPACHADOR`, `LIMITE_SALUD`; formato `max/segundos`). Considerar CGNAT/operadoras móviles de Paraguay: no bajar los topes por IP sin medir.
+- [ ] **Firewall / rate limiting de la plataforma** activo y probado sobre `/login`, `/registro`, `/recuperar`, `/auth/*` y `/api/*` (los topes de la app son en memoria, por instancia, y se pueden "olvidar" ante una inundación de claves).
+- [ ] **Protecciones nativas de Supabase Auth** configuradas y comprobadas en el panel: límites de la API de Auth, CAPTCHA (*Attack protection*), contraseñas filtradas (plan Pro), SMTP propio. Son las que cubren las llamadas **directas** con la clave pública, que no pasan por la app.
+- [ ] CAPTCHA de Turnstile, si se activa: probado en navegador y entendido como **fail-open** (si Cloudflare falla, deja pasar). No cuenta como protección por sí solo.
+- [ ] **Riesgo de invitaciones entendido:** la validación pública de códigos tiene un tope **global** de 120 solicitudes por minuto; alguien puede agotarlo y dejar sin validar a las demás personas ese minuto. Aceptado o mitigado con el Firewall.
+- [ ] Si algún punto anterior no está configurado y verificado: **No-Go para abrir al público** (se puede seguir en ensayo/por invitación).
+
 **Negocio y legal**
 - [ ] Datos reales de cobro cargados y probados con una recarga real propia.
 - [ ] Términos, privacidad y política de saldo revisados por un abogado; textos publicados (hoy son borradores).

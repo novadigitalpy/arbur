@@ -1,3 +1,7 @@
+> ⚠️ **DOCUMENTO ARCHIVADO — OBSOLETO (conservado como historia).** Describe el estado de ARBUR **antes de M1** (29/11/2026): Next.js 14, esquema en inglés
+> y tablas `professional_*`. Nada de lo que dice sobre el stack, las tablas o el orden de trabajo sigue vigente.
+> Para el estado real, usar [`docs/GUIA_MAESTRA.md`](../GUIA_MAESTRA.md).
+
 > **Actualización 29/11/2026:** M0 (auditoría) y M1 (fundaciones) completados en el repo. Ver README.md y
 > ARBURT_ARQUITECTURA.md. El contenido de abajo es el estado ANTERIOR a M1 (esquema en inglés), conservado como historia.
 

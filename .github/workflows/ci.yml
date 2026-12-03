@@ -52,3 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash supabase/tests/run.sh
+      - name: Ensayo de migración (réplica local del esquema anterior)
+        run: bash scripts/ensayo/ensayar.sh --local
+      - name: Atomicidad de las migraciones
+        run: bash scripts/ensayo/prueba-atomicidad.sh

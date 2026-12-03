@@ -2,7 +2,6 @@
 // Requiere la app en E2E_BASE (:3100). Deja a Lucía sin acceso de administración ni MFA, y a Ana desbloqueada.
 import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
-import { deflateSync } from "node:zlib";
 import { createRequire } from "node:module";
 import { createClient } from "@supabase/supabase-js";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -30,16 +29,6 @@ function totp(secret) {
   const h = createHmac("sha1", key).update(ctr).digest(); const o = h[h.length - 1] & 0xf;
   return String(((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000)).padStart(6, "0");
 }
-function png(w = 320, h = 220) {
-  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
-  const raw = Buffer.alloc((w * 3 + 1) * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * (w * 3 + 1) + 1 + x * 3; raw[i] = 240; raw[i + 1] = (x * 2) % 256; raw[i + 2] = (y * 2) % 256; }
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
-}
-const imagen = { name: "foto.png", mimeType: "image/png", buffer: png() };
 const api = async (email) => { const c = createClient(URLSB, KEY, { auth: { persistSession: false } }); const { error } = await c.auth.signInWithPassword({ email, password: PW }); if (error) throw error; return c; };
 const adminApi = async () => { const c = await api("admin@arbur-dev.test"); const { data: fs } = await c.auth.mfa.listFactors(); const { data: ch } = await c.auth.mfa.challenge({ factorId: fs.totp[0].id }); const { error } = await c.auth.mfa.verify({ factorId: fs.totp[0].id, challengeId: ch.id, code: totp(TOTP) }); if (error) throw error; return c; };
 function cookiesDeSesion(session) {
@@ -60,7 +49,6 @@ async function sesion(email, conSesion) {
 const txt = (p) => p.locator("body").innerText();
 const esperaTxt = (p, re, t = 20000) => p.waitForFunction((s) => new RegExp(s, "i").test(document.body.innerText), re.source, { timeout: t });
 const sinScrollX = async (p, n) => chk(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sin scroll horizontal: ${n}`);
-const gs = (n) => n.toLocaleString("es-PY");
 
 
 

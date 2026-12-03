@@ -5,6 +5,7 @@ import { Aviso, Boton } from "@/components/ui/campos";
 import { bloquearCuenta, darAdmin, generarCodigosRespaldo, guardarCategoria, guardarCiudad, guardarServicio } from "@/app/(admin)/admin/panel-acciones";
 import type { EstadoFin } from "@/app/(admin)/admin/finanzas-acciones";
 import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 const entrada = "block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base";
 
@@ -121,13 +122,14 @@ export function CerrarOtrasSesiones() {
 
 /** Cierra la sesión del panel tras N minutos sin actividad (teclado, mouse, toque o scroll). */
 export function CierrePorInactividad({ minutos }: { minutos: number }) {
+  const router = useRouter();
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
-    const reiniciar = () => { clearTimeout(t); t = setTimeout(async () => { await createClient().auth.signOut(); window.location.href = "/login?error=inactividad"; }, minutos * 60_000); };
+    const reiniciar = () => { clearTimeout(t); t = setTimeout(async () => { await createClient().auth.signOut({ scope: "local" }); router.replace("/login?error=inactividad"); router.refresh(); }, minutos * 60_000); };
     const eventos = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
     eventos.forEach((ev) => window.addEventListener(ev, reiniciar, { passive: true }));
     reiniciar();
     return () => { clearTimeout(t); eventos.forEach((ev) => window.removeEventListener(ev, reiniciar)); };
-  }, [minutos]);
+  }, [minutos, router]);
   return null;
 }

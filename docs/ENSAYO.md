@@ -1,10 +1,18 @@
 # Ensayo general de la subida (M1 → M9)
 
-**Objetivo:** demostrar, sobre una **copia** de producción, que (1) hay un respaldo que se puede restaurar, (2) las 22 migraciones + la migración de datos corren sin errores y de forma repetible, (3) el sistema nuevo queda seguro y rápido. **Producción no se toca en ningún paso de este documento.**
+**Objetivo:** demostrar, sobre una **copia** de producción, que (1) hay un respaldo que se puede restaurar, (2) las 23 migraciones + la migración de datos corren sin errores y de forma repetible, (3) el sistema nuevo queda seguro y rápido. **Producción no se toca en ningún paso de este documento.**
 
-> Qué ya está hecho (en este repositorio): `scripts/ensayo/ensayar.sh` (aplica todo midiendo tiempos y verifica), `preflight-produccion.sql` (solo lectura), `verificar-post.sql` (22 controles), `humo.mjs` (permisos y lecturas públicas) y `scripts/carga/carga.mjs`.
-> Ya corrió en local sobre una réplica del esquema anterior: **22 migraciones + datos (2 veces) + verificación → OK en 1 segundo**.
+> Qué ya está hecho (en este repositorio): `scripts/ensayo/ensayar.sh` (aplica todo midiendo tiempos y verifica), `preflight-produccion.sql` (solo lectura), `verificar-post.sql` (32 controles), `humo.mjs` (permisos y lecturas públicas) y `scripts/carga/carga.mjs`.
+> Ya corrió en local sobre una réplica del esquema anterior: **23 migraciones + datos (2 veces) + verificación → OK en 1 segundo**.
 > Lo que falta es hacerlo con **los datos reales** y en **Supabase de verdad**: eso necesita tus cuentas.
+
+### Mejoras de la Etapa 1 al kit (03/12/2026)
+- **Cada migración corre en su propia transacción** (`psql -1`): si falla, no deja objetos a medias. Probado con `scripts/ensayo/prueba-atomicidad.sh` (se inyecta un error al final de una migración y se verifica el rollback; sin transacción, el objeto quedaba creado).
+- **Guarda de "base ya migrada":** si `public.perfiles` existe, el ensayo se niega (los archivos no se pueden re-aplicar). `FORZAR=1` lo ignora a propio riesgo.
+- **Trigger legado:** un `pg_restore` del esquema `public` **no trae los triggers de `auth.users`**; en el ensayo remoto el kit recrea `on_auth_user_created` (`recrear-trigger-legado.sql`) para comprobar que la migración lo reemplaza (`SIN_TRIGGER_LEGADO=1` lo omite). Nunca en producción.
+- **Más controles:** esquema anterior cerrado (C1–C5), Storage (políticas, límites y tipos por bucket), chequeos y alertas activos, tope de invitaciones, códigos MFA ilegibles.
+- **Auth y Storage públicos:** `humo.mjs` verifica Google/correo/registro/confirmación en `/auth/v1/settings` y que los buckets públicos existan y los privados no se sirvan.
+- **Lo que el kit sigue sin cubrir** (se revisa a mano en el ensayo): configuración de Auth que no es pública (Site URL, SMTP, plantillas de correo), objetos de Storage restaurados, y datos reales con formas que la fixture no imagina (la fixture es una reconstrucción, no un volcado).
 
 ## Quién hace qué
 | Paso | Quién | Tiempo |
@@ -49,7 +57,7 @@ pg_restore --no-owner --no-privileges --data-only -d "$TEMP_URL" produccion-auth
 ```bash
 scripts/ensayo/ensayar.sh "$TEMP_URL"
 ```
-Aplica las 22 migraciones (con tiempo de cada una), corre la migración de datos **dos veces** (tiene que ser idempotente) y ejecuta los 22 controles de `verificar-post.sql`. **Cualquier error detiene el ensayo**: se corrige la migración y se repite **desde el paso C** (proyecto limpio). Con `REGISTRAR=1` además deja registradas las versiones para poder usar `supabase db push` después.
+Aplica las 23 migraciones (con tiempo de cada una), corre la migración de datos **dos veces** (tiene que ser idempotente) y ejecuta los 32 controles de `verificar-post.sql`. **Cualquier error detiene el ensayo**: se corrige la migración y se repite **desde el paso C** (proyecto limpio). Con `REGISTRAR=1` además deja registradas las versiones para poder usar `supabase db push` después.
 Si me pasás la cadena del temporal de forma segura (te pido la credencial con un formulario seguro, nunca en el chat), lo corro yo.
 
 ## E. Humo, carga y seguridad sobre el temporal
@@ -74,7 +82,7 @@ Crear **otro** proyecto temporal y restaurar ahí el `.dump` de la sección A (s
 
 ## G. Criterios Go / No-Go del ensayo
 - [ ] `ensayar.sh` termina sin errores y las dos corridas de datos dan lo mismo.
-- [ ] Los 22 controles posteriores en `ok`; `fn_verificar_ledger()` vacío.
+- [ ] Los 32 controles posteriores en `ok`; `fn_verificar_ledger()` vacío.
 - [ ] `humo.mjs` en `HUMO OK`.
 - [ ] Carga: 100 usuarios, p95 < 800 ms, 0 errores 5xx (con Supabase Pro).
 - [ ] Advisors: solo advertencias esperadas (ver README).

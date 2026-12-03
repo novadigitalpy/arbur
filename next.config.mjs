@@ -10,13 +10,17 @@ try {
 // (una CSP con nonce exige renderizado dinámico en todo el sitio: se evalúa al endurecer en M9).
 // Aun así bloquea: incrustar el sitio en otros (frame-ancestors), cargar scripts/recursos de dominios no listados,
 // enviar datos a servidores no listados (connect-src) y formularios hacia destinos no permitidos.
+// Turnstile (CAPTCHA opcional): solo si hay clave pública, se permite su script, su iframe y su verificación.
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}${turnstile}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${esDesarrollo ? " ws://localhost:* http://localhost:*" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${turnstile}${esDesarrollo ? " ws://localhost:* http://localhost:*" : ""}`,
+  `frame-src ${turnstile ? turnstile.trim() : "'none'"}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",

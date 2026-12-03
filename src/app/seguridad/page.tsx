@@ -39,6 +39,13 @@ export default async function Seguridad({ searchParams }: { searchParams: Promis
         ) : (
           <Tarjeta titulo={ctx.esAdmin ? "Activala para entrar al panel" : "Protegé tu cuenta"}><ActivarMfa destino={destino} /></Tarjeta>
         )}
+        <Tarjeta titulo="Sesiones">
+          <p className="mb-3 text-sm text-slate-600">“Salir” cierra la sesión solo en este dispositivo. Si usaste una computadora ajena o sospechás de tu cuenta, cerrala en todos.</p>
+          <form action="/auth/salir" method="post">
+            <input type="hidden" name="todos" value="1" />
+            <button type="submit" data-testid="cerrar-todas" className="h-12 w-full rounded-xl border border-slate-300 font-semibold text-slate-800 hover:bg-slate-50">Cerrar sesión en todos los dispositivos</button>
+          </form>
+        </Tarjeta>
       </main>
     </>
   );
